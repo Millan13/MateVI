@@ -1,0 +1,6 @@
+configuracion_docente.json
+private/
+.env
+.env.*
+*.local.json
+.DS_Store
