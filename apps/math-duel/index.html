@@ -1,1 +1,144 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math Duel | MateVI</title><link rel="stylesheet" href="../../assets/site.css"><header><a href="../../">← Math Lab / MateVI</a></header><main><h1>Math Duel</h1><p>La versión piloto del torneo está pendiente de incorporación al repositorio público. El backend de Supabase ya existe. No subir la configuración docente.</p><footer>MateVI · <a href="../../">Volver al catálogo</a></footer></main><script src="../../assets/plot.js"></script><script></script></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="referrer" content="no-referrer">
+  <title>Math Duel | MateVI</title>
+  <link rel="stylesheet" href="../../assets/site.css?v=20261209-azul">
+  <link rel="stylesheet" href="./duel.css?v=20261209-qr">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex-swap.min.css" integrity="sha384-/YlNbK67U4WeyjZpwGJd2C4H3Lm8gq0m47PFlrmuKj9TDQzW6HbfSbWI6gpHx2ol" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+  <script type="module" src="./duel.js?v=20261209-banco"></script>
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="wordmark" href="../../" aria-label="MateVI, inicio">
+        <span class="wordmark-icon" aria-hidden="true">∑</span>
+        <span>MateVI</span>
+      </a>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="../../#juegos">← Juegos</a>
+      </nav>
+    </div>
+  </header>
+  <main id="contenido" class="duel">
+    <p id="notice" role="status" hidden></p>
+    <div id="entry">
+      <div class="duel-intro">
+        <h1>Math Duel</h1>
+        <p>Resuelve ejercicios en duelos uno contra uno.</p>
+      </div>
+      <div class="duel-entry-grid">
+        <section id="player-entry" class="panel player-entry">
+          <span class="player-mark" aria-hidden="true">1:1</span>
+          <h2>Entrar a un torneo</h2>
+          <p>Escanea el QR del docente o pega aquí el enlace de la sala.</p>
+          <form id="join-form" method="post">
+            <div class="field">
+              <label for="invite">Enlace de acceso</label>
+              <input id="invite" name="invite" type="url" required autocomplete="off" spellcheck="false">
+            </div>
+            <button disabled>Entrar <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+        <section id="teacher-entry" class="panel teacher-entry">
+          <h2>Crear torneo</h2>
+          <p>Piloto docente para pruebas con participantes ficticios.</p>
+          <form id="create-form" method="post">
+            <div class="field">
+              <label for="title">Nombre del torneo</label>
+              <input id="title" name="title" placeholder="Práctica de matemáticas" required maxlength="120">
+            </div>
+            <div class="field">
+              <label for="players">Participantes (uno por línea)</label>
+              <textarea id="players" name="players" rows="3" required></textarea>
+            </div>
+            <div class="field">
+              <label for="bank-source">Banco de ejercicios</label>
+              <select id="bank-source" name="bankSource">
+                <option value="algebra">Álgebra y cálculo básico</option>
+                <option value="curriculum">Banco MateVI (temas variados)</option>
+                <option value="practice">Práctica rápida (aritmética)</option>
+                <option value="custom">Subir mi propio banco (JSON)</option>
+              </select>
+            </div>
+            <div id="custom-bank" class="field" hidden>
+              <label for="bank">Archivo del banco (JSON)</label>
+              <input id="bank" name="bank" type="file" accept=".json,application/json" disabled>
+            </div>
+            <div class="field">
+              <label for="setup">Clave docente</label>
+              <input id="setup" name="setup" type="password" required autocomplete="off">
+              <details class="setup-help">
+                <summary>¿Dónde encuentro la clave docente?</summary>
+                <p>Consulta la columna <code>token</code> de <code>math_duel.setup_secret</code> en Supabase.</p>
+              </details>
+            </div>
+            <button disabled>Crear torneo <span aria-hidden="true">→</span></button>
+          </form>
+        </section>
+      </div>
+    </div>
+
+    <section id="shared-entry" class="panel player-entry shared-entry" hidden aria-labelledby="shared-title">
+      <h1 id="shared-title">Entrar a la sala</h1>
+      <p id="shared-message" role="status"></p>
+      <form id="seat-form" hidden>
+        <div class="field">
+          <label for="seat">Selecciona tu nombre</label>
+          <select id="seat" required></select>
+        </div>
+        <button>Entrar a la sala</button>
+      </form>
+      <div class="actions">
+        <button id="reload-seat-list" type="button" class="secondary">Actualizar lista</button>
+        <button id="leave-entry" type="button" class="secondary">Volver</button>
+      </div>
+    </section>
+
+    <section id="room" hidden aria-labelledby="room-title">
+      <div class="room-heading">
+        <div>
+          <h1 id="room-title"></h1>
+          <p id="phase"></p>
+        </div>
+        <button id="leave" type="button" class="secondary">Cerrar sesión</button>
+      </div>
+      <p id="connection" role="status" hidden></p>
+      <section class="panel round-panel" aria-labelledby="round-title">
+        <h2 id="round-title">Ronda</h2>
+        <p id="round-message"></p>
+        <p id="clock" class="clock" aria-hidden="true" hidden></p>
+        <div id="question"></div>
+        <div id="round-results"></div>
+        <div id="actions" class="actions"></div>
+      </section>
+      <section id="invite-panel" class="panel" hidden aria-labelledby="qr-title">
+        <h2 id="qr-title">Acceso para estudiantes</h2>
+        <p>Pide al grupo que escanee el QR y seleccione su nombre.</p>
+        <div id="room-invite" class="room-invite" hidden>
+          <img id="room-qr" width="280" height="280" alt="Código QR del enlace de acceso para estudiantes">
+          <div class="room-invite-links">
+            <p id="local-invite-note" hidden>Para usar el QR desde celulares, abre Math Duel desde una dirección accesible para todo el grupo.</p>
+            <button id="copy-room-invite" type="button">Copiar enlace de la sala</button>
+            <a id="open-student-view" target="_blank" rel="noopener">Abrir vista de estudiante</a>
+          </div>
+        </div>
+        <button id="show-room-invite" type="button">Mostrar QR de la sala</button>
+      </section>
+      <section id="admin-panel" class="panel" hidden>
+        <h2>Participantes</h2>
+        <p id="attendance"></p>
+        <div id="roster"></div>
+      </section>
+      <section id="ranking-panel" class="panel" hidden>
+        <h2>Clasificación</h2>
+        <ol id="ranking"></ol>
+      </section>
+    </section>
+  </main>
+</body>
+</html>

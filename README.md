@@ -8,11 +8,16 @@ Portal educativo modular de matemáticas y estadística.
 
 ## Publicación
 
-Settings → Pages → Deploy from a branch → main → / (root).
+GitHub Pages publica los archivos estáticos de `main` desde la raíz del repositorio. El archivo `.nojekyll` permite servir directamente el HTML, CSS y JavaScript.
+
+- [Portal MateVI](https://millan13.github.io/MateVI/)
+- [Vista docente de Math Duel](https://millan13.github.io/MateVI/apps/math-duel/?view=teacher)
+
+Genera el QR de la sala desde la vista docente publicada para que los celulares reciban la dirección de GitHub Pages.
 
 ## Aplicaciones
 
-- [Math Duel](apps/math-duel/README.md) — Piloto pendiente
+- [Math Duel](apps/math-duel/README.md) — Piloto docente y estudiante
 - [Laboratorio de límites](apps/limites/README.md) — Simulador
 - [Recta tangente](apps/recta-tangente/README.md) — Simulador
 - [Trigonometría](apps/trigonometria/README.md) — Simulador
@@ -29,3 +34,9 @@ Nunca publicar configuraciones docentes, nombres de alumnos, tokens privados ni 
 ## Extensión
 
 Crear apps/<slug>/index.html y README.md, registrar la aplicación en assets/catalog.js y probar localmente.
+
+## Contexto del proyecto
+
+[Instrucciones del repositorio](AGENTS.md) y [contexto maestro de MateVI](docs/contexto-matevi.md).
+
+El [sistema visual de MateVI](DESIGN.md) describe los estilos compartidos por el portal, Math Duel y los simuladores.

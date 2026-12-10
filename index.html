@@ -1,1 +1,98 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Math Lab | MateVI</title><link rel="stylesheet" href="assets/site.css"><header><a href="./">MATH LAB / MateVI</a></header><main><p class="eyebrow">Explora · practica · experimenta</p><h1>Las matemáticas<br>en movimiento.</h1><p>Laboratorio educativo de matemáticas y estadística.</p><label for="search">Buscar herramienta</label><input id="search" type="search" style="width:100%"><div class="filters" id="filters"></div><p id="count"></p><div class="grid" id="cards"></div><footer>MateVI · Versión 0.1</footer></main><script src="assets/catalog.js"></script><script>let cat='Todas';function render(){let a=CATALOG.filter(x=>(cat==='Todas'||x[2]===cat)&&x.join(' ').toLowerCase().includes(search.value.toLowerCase()));cards.innerHTML=a.map(x=>'<article class="card"><span class="eyebrow">'+x[2]+'</span><h2>'+x[1]+'</h2><small>'+x[4]+'</small><p>'+x[3]+'</p><a class="btn" href="apps/'+x[0]+'/">Abrir ficha</a></article>').join('');count.textContent=a.length+' herramientas'}for(let x of ['Todas',...new Set(CATALOG.map(x=>x[2]))]){let b=document.createElement('button');b.textContent=x;b.onclick=()=>{cat=x;render()};filters.append(b)}search.oninput=render;render()</script></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#77b6ff">
+  <meta name="description" content="Simuladores, análisis de datos y duelos matemáticos en el laboratorio educativo MateVI.">
+  <title>MateVI | Laboratorio de matemáticas</title>
+  <link rel="stylesheet" href="assets/site.css?v=20261209-azul">
+  <link rel="stylesheet" href="assets/portal.css?v=20261209-azul">
+  <script defer src="assets/plot.js?v=20261209-azul"></script>
+  <script type="module" src="assets/catalog.js?v=20261209-azul"></script>
+</head>
+<body class="home">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="wordmark" href="./" aria-label="MateVI, inicio">
+        <span class="wordmark-icon" aria-hidden="true">∑</span>
+        <span>MateVI</span>
+      </a>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="#actividades">Actividades</a>
+        <a class="nav-accent" href="apps/math-duel/">Math Duel <span aria-hidden="true">↗</span></a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="contenido" class="portal">
+    <section class="hero" aria-labelledby="home-title">
+      <div class="hero-inner">
+        <div class="hero-copy">
+          <h1 id="home-title">Resuelve.<br><span>Compite.</span></h1>
+          <p class="hero-description">MateVI es un laboratorio de matemáticas y estadística. Juega con tus compañeros, explora funciones en simuladores y analiza datos.</p>
+          <div class="hero-actions">
+            <a class="btn" href="apps/math-duel/">Jugar Math Duel <span aria-hidden="true">↗</span></a>
+            <a class="text-link" href="#actividades">Explorar actividades <span aria-hidden="true">↓</span></a>
+          </div>
+        </div>
+        <div class="hero-figure">
+          <span class="plot-sticker sticker-pi" aria-hidden="true">π</span>
+          <span class="plot-sticker sticker-delta" aria-hidden="true">∆</span>
+          <a class="plot-card" href="apps/recta-tangente/">
+            <div class="plot-heading">
+              <strong>Recta tangente</strong>
+              <span aria-hidden="true">↗</span>
+            </div>
+            <canvas id="hero-plot" role="img" aria-label="Parábola y igual a x al cuadrado con su recta tangente en x igual a uno."></canvas>
+            <div class="plot-caption"><span>f(x) = x²</span><span>Explorar simulador</span></div>
+          </a>
+        </div>
+      </div>
+    </section>
+
+    <section id="actividades" class="catalog" aria-labelledby="catalog-title">
+      <div class="catalog-heading">
+        <h2 id="catalog-title">Actividades</h2>
+      </div>
+      <div class="activity-sections">
+        <button id="juegos" type="button" class="section-card section-games" data-catalog-section aria-labelledby="games-label" aria-describedby="games-description" aria-expanded="false" aria-controls="catalog-options">
+          <span class="activity-symbol tone-blue" aria-hidden="true">1:1</span>
+          <span class="section-copy">
+            <strong id="games-label">Juegos</strong>
+            <span id="games-description">Compite en Math Duel o resuelve retos de matemáticas en pareja.</span>
+          </span>
+          <span class="section-toggle" aria-hidden="true"></span>
+        </button>
+        <button id="simulaciones" type="button" class="section-card section-simulations" data-catalog-section aria-labelledby="simulations-label" aria-describedby="simulations-description" aria-expanded="false" aria-controls="catalog-options">
+          <span class="activity-symbol tone-mint" aria-hidden="true">f′</span>
+          <span class="section-copy">
+            <strong id="simulations-label">Simulaciones</strong>
+            <span id="simulations-description">Mueve parámetros, prueba ideas y explora datos en actividades de cálculo, trigonometría y estadística.</span>
+          </span>
+          <span class="section-toggle" aria-hidden="true"></span>
+        </button>
+      </div>
+      <section id="catalog-options" hidden>
+        <div class="filter-bar">
+          <div class="filters" id="filters" role="group" aria-label="Filtrar por materia"></div>
+          <div class="catalog-search">
+            <label class="visually-hidden" for="search">Buscar actividad</label>
+            <input id="search" type="search" placeholder="Buscar actividad" autocomplete="off">
+          </div>
+        </div>
+        <p id="count" class="result-count" role="status" aria-live="polite"></p>
+        <ul class="activity-grid" id="cards" aria-label="Actividades"></ul>
+        <p class="empty-state" id="empty" hidden>Prueba con otra palabra o cambia el filtro de materia.</p>
+      </section>
+      <noscript><p>Activa JavaScript para desplegar las secciones del catálogo.</p></noscript>
+    </section>
+
+    <footer class="portal-footer">
+      <a class="wordmark" href="./">MateVI</a>
+      <a href="#contenido">Volver arriba <span aria-hidden="true">↑</span></a>
+    </footer>
+  </main>
+</body>
+</html>
