@@ -14,6 +14,7 @@ const creationRpc = {
   custom: "md_create_secure",
 };
 const score = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const awardScore = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 });
 let session;
 let state;
 let busy = false;
@@ -25,6 +26,7 @@ let sharedEntry;
 let sharedBusy = false;
 let sharedURL;
 const rendered = new Map();
+const previousStandings = new Map();
 
 function element(tag, content) {
   const node = document.createElement(tag);
@@ -286,6 +288,7 @@ function closeRoom() {
   $("room-qr").removeAttribute("src");
   $("open-student-view").removeAttribute("href");
   rendered.clear();
+  previousStandings.clear();
   for (const id of ["room-title", "phase", "round-message", "clock", "question", "round-results",
     "actions", "attendance", "roster", "ranking"]) $(id).replaceChildren();
   sessionStorage.removeItem(storageKey);
@@ -416,38 +419,122 @@ function renderRoster(data) {
   });
 }
 
-function renderMatches(matches, players, results) {
+function renderMatches(matches, players) {
   const list = element("ul");
   for (const match of matches) {
     const a = players.get(match.a);
     const b = players.get(match.b);
-    const label = results
-      ? (player) => `${player.name} · ${score.format(player.round_points ?? 0)} pts`
-      : (player) => player.name;
-    const playersText = b ? `${label(a)} vs. ${label(b)}` : `${label(a)} · reto individual`;
-    let outcome = "";
-    if (results && b) {
-      const pointsA = a.round_points ?? 0;
-      const pointsB = b.round_points ?? 0;
-      outcome = pointsA === pointsB ? " · Sin ganador" : ` · Ganó ${pointsA > pointsB ? a.name : b.name}`;
-    }
-    list.append(element("li", playersText + outcome));
+    list.append(element("li", b ? `${a.name} vs. ${b.name}` : `${a.name} · reto individual`));
   }
   return list;
+}
+
+function renderAward(player, winner, solo, me) {
+  const points = Number(player.round_points ?? 0);
+  const row = element("div");
+  row.className = "award";
+  const name = element("strong", player.id === me ? `${player.name} (tú)` : player.name);
+  const label = element("span");
+  const value = element("strong", points ? `+${awardScore.format(points)}` : "0");
+  value.className = "award-points";
+
+  if (winner || (solo && points > 0)) {
+    row.classList.add("award-winner");
+    label.textContent = solo ? "Reto individual logrado" : "Ganador del duelo";
+  } else if (points > 0) {
+    row.classList.add("award-credit");
+    label.textContent = player.id === me ? "¡Bien hecho! Resolviste a tiempo." : "Bien hecho · Acierto a tiempo";
+  } else {
+    label.textContent = player.answered ? "Respuesta incorrecta" : "Sin respuesta a tiempo";
+  }
+
+  const details = element("div");
+  details.className = "award-details";
+  details.append(name, label);
+  row.append(details, value);
+  return row;
+}
+
+function renderRoundResults(matches, players, me) {
+  const list = element("ul");
+  list.className = "duel-results";
+  for (const { a, b } of matches) {
+    const sides = [players.get(a), players.get(b)].filter(Boolean);
+    sides.sort((first, second) => (second.round_points ?? 0) - (first.round_points ?? 0));
+    const [first, second] = sides;
+    const winner = second && (first.round_points ?? 0) > (second.round_points ?? 0) ? first.id : null;
+    const card = element("li");
+    card.className = "duel-result";
+    if (!second || !winner) {
+      const title = element("p", second ? "Sin ganador en este duelo" : "Reto individual");
+      title.className = "duel-result-label";
+      card.append(title);
+    }
+    for (const player of sides) card.append(renderAward(player, player.id === winner, !second, me));
+    list.append(card);
+  }
+  return list;
+}
+
+function renderStandings(data, players) {
+  const progress = data.admin && data.rounds > 0;
+  const visible = progress || ["results", "finished"].includes(data.phase);
+  $("ranking-panel").hidden = !visible;
+  $("room-dashboard").classList.toggle("with-progress", progress);
+  if (!visible) return;
+
+  $("ranking-title").textContent = data.phase === "finished" ? "Clasificación final"
+    : progress ? "Progreso del torneo" : "Clasificación";
+  $("ranking-scale").hidden = !progress;
+  $("ranking-scale").textContent = `Máximo ${data.rounds} ${data.rounds === 1 ? "punto" : "puntos"} por participante`;
+  $("ranking").classList.toggle("progress-ranking", progress);
+  const ordered = players.map((player) => ({
+    ...player,
+    // Los puntos de la ronda se muestran cuando todos terminan o vence el tiempo.
+    points: Number(player.points) - (progress && data.phase === "running" ? Number(player.round_points ?? 0) : 0),
+  })).sort((a, b) => b.points - a.points || a.name.localeCompare(b.name, "es"));
+
+  refreshSection("ranking", [progress, data.rounds, ordered.map(({ id, name, points }) => [id, name, points])],
+    () => ordered.map(({ id, name, points }) => {
+      if (!progress) return element("li", `${name} · ${score.format(points)} pts`);
+      const row = element("li");
+      const info = element("div");
+      info.className = "progress-info";
+      const earned = element("strong", `${score.format(points)} / ${data.rounds} pts`);
+      earned.className = "progress-points";
+      info.append(element("strong", name), earned);
+
+      const meter = element("div");
+      meter.className = "progress-meter";
+      meter.setAttribute("role", "meter");
+      meter.setAttribute("aria-label", `Puntos de ${name}`);
+      meter.setAttribute("aria-valuemin", "0");
+      meter.setAttribute("aria-valuemax", data.rounds);
+      meter.setAttribute("aria-valuenow", points);
+      const fill = element("span");
+      fill.style.setProperty("--points-from", (previousStandings.get(id) ?? points) / data.rounds);
+      fill.style.setProperty("--points-to", points / data.rounds);
+      previousStandings.set(id, points);
+      meter.append(fill);
+      row.append(info, meter);
+      return row;
+    }));
 }
 
 function render() {
   const data = state;
   const players = new Map(data.players.map((player) => [player.id, player]));
   const me = players.get(data.me);
-  const match = data.matches.find(({ a, b }) => a === data.me || b === data.me);
+  const match = me && data.matches.find(({ a, b }) => a === me.id || b === me.id);
   const rival = match && players.get(match.a === data.me ? match.b : match.a);
+  const results = data.phase === "results";
   const active = data.players.filter((player) => !player.absent);
   const canStart = active.length > 1 && active.every((player) => player.ready && player.online);
   const canAnswer = data.phase === "running" && Boolean(match) && !me?.absent;
   $("room-title").textContent = data.title;
   $("invite-panel").hidden = !data.admin || data.phase !== "lobby";
-  $("round-title").textContent = data.phase === "lobby" ? "Antes de empezar" : "Ronda";
+  $("round-title").textContent = data.phase === "results" ? "Resultado de la ronda"
+    : data.phase === "lobby" ? "Antes de empezar" : "Ronda";
   $("phase").textContent = data.round
     ? `${phases[data.phase]} · Ronda ${data.round} de ${data.rounds}`
     : phases[data.phase];
@@ -463,26 +550,49 @@ function render() {
   else if (match && data.phase !== "finished") {
     message = `${rival ? `Duelo contra ${rival.name}` : "Reto individual"}. ${message}`;
   }
-  if (me && !me.absent) message += ` Tus puntos: ${score.format(me.points)}.`;
+  if (me && !me.absent && ["ready", "results"].includes(data.phase)) {
+    message += ` Tus puntos: ${score.format(me.points)}.`;
+  }
   $("round-message").textContent = message;
   refreshSection("question", [data.phase, data.round, data.question, canAnswer, me?.answered],
-    () => renderQuestion(data.question, canAnswer, me?.answered));
+    () => renderQuestion(results ? null : data.question, canAnswer, me?.answered));
 
-  const results = data.phase === "results";
   const matches = data.admin ? data.matches : match ? [match] : [];
   const shownMatches = ["ready", "results"].includes(data.phase) ||
     (data.admin && data.phase === "running") ? matches : [];
-  refreshSection("round-results", [results, data.solution, shownMatches.map(({ a, b }) =>
-    [players.get(a)?.name, players.get(b)?.name, players.get(a)?.round_points, players.get(b)?.round_points])], () => {
+  const displays = shownMatches.map(({ a, b }) => [a, b].map((id) => {
+    const player = players.get(id);
+    return player && [id, player.name, results ? player.round_points : null, results ? player.answered : null];
+  }));
+  refreshSection("round-results", [results, results ? data.question : null, data.solution, data.me, data.round, data.rounds, displays], () => {
     const nodes = [];
-    if (results && data.solution != null) {
-      const solution = element("p", "Respuesta correcta: ");
-      const formula = element("span");
-      math(formula, data.solution);
-      solution.append(formula);
-      nodes.push(solution);
+    if (shownMatches.length) {
+      nodes.push(results ? renderRoundResults(shownMatches, players, data.me) : renderMatches(shownMatches, players));
     }
-    if (shownMatches.length) nodes.push(renderMatches(shownMatches, players, results));
+    if (results && match && !me?.absent) {
+      const remaining = data.rounds - data.round;
+      if (remaining > 0) {
+        const encouragement = element("p", remaining === 1
+          ? "¡Vamos por más! Aún queda 1 ronda para sumar."
+          : `¡Vamos por más! Aún quedan ${remaining} rondas para sumar.`);
+        encouragement.className = "round-encouragement";
+        nodes.push(encouragement);
+      }
+    }
+    if (results && (data.question || data.solution != null)) {
+      const review = element("div");
+      review.className = "round-review";
+      review.append(...renderQuestion(data.question, false, false));
+      if (data.solution != null) {
+        const solution = element("p", "Respuesta correcta: ");
+        solution.className = "round-solution";
+        const formula = element("span");
+        math(formula, data.solution);
+        solution.append(formula);
+        review.append(solution);
+      }
+      nodes.push(review);
+    }
     return nodes;
   });
   refreshSection("actions", [data.admin, data.phase, data.round, data.rounds, active.length, me?.absent, me?.ready, canStart],
@@ -494,13 +604,7 @@ function render() {
     refreshSection("roster", [data.phase, data.players.map(({ id, name, absent, online, ready, token, answered }) =>
       [id, name, absent, online, ready, token, answered])], () => renderRoster(data));
   }
-  const ranking = data.phase === "results" || data.phase === "finished";
-  $("ranking-panel").hidden = !ranking;
-  if (ranking) {
-    const ordered = active.toSorted((a, b) => b.points - a.points || a.name.localeCompare(b.name, "es"));
-    refreshSection("ranking", ordered.map(({ name, points }) => [name, points]),
-      () => ordered.map(({ name, points }) => element("li", `${name} · ${score.format(points)} pts`)));
-  }
+  renderStandings(data, active);
   updateClock();
 }
 

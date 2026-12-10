@@ -10,6 +10,8 @@ Piloto de duelos matemáticos todos contra todos. Practica la resolución con pa
 4. Genera los duelos. Cada participante pulsa **Estoy listo** y el docente inicia la ronda cuando todos estén listos y conectados.
 5. Al terminar la ronda se muestran la solución, los puntos, el resultado del duelo y la clasificación. El docente avanza a la siguiente ronda o finaliza el torneo.
 
+La tarjeta del duelo destaca al ganador con **+1** y reconoce el segundo acierto con **+0.5**. La vista de estudiante indica cuántas rondas quedan cuando todavía puede sumar puntos. En la vista docente, **Progreso del torneo** muestra una barra por participante con los puntos acumulados al cierre de cada ronda y el número total de rondas como máximo.
+
 El QR abre la vista de estudiante y muestra los lugares disponibles. La primera selección confirmada ocupa el lugar. Durante la sala de espera el docente puede usar **Liberar acceso** si alguien seleccionó otro nombre, y el alumno puede volver a escogerlo. La lista y las nuevas entradas por QR se cierran al generar los duelos. Los enlaces individuales quedan disponibles en el panel docente como alternativa.
 
 La aplicación retira las credenciales de la barra de direcciones y guarda la sesión en la pestaña. El alumno conserva su lugar al recargar esa pestaña. Cerrar sesión elimina la copia local. Como elegir un nombre en el QR no verifica la identidad, el docente confirma la asistencia antes de iniciar.

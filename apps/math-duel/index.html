@@ -6,10 +6,10 @@
   <meta name="referrer" content="no-referrer">
   <title>Math Duel | MateVI</title>
   <link rel="stylesheet" href="../../assets/site.css?v=20261209-azul">
-  <link rel="stylesheet" href="./duel.css?v=20261209-qr">
+  <link rel="stylesheet" href="./duel.css?v=20261210-resultados">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex-swap.min.css" integrity="sha384-/YlNbK67U4WeyjZpwGJd2C4H3Lm8gq0m47PFlrmuKj9TDQzW6HbfSbWI6gpHx2ol" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <script type="module" src="./duel.js?v=20261209-banco"></script>
+  <script type="module" src="./duel.js?v=20261210-resultados"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -108,14 +108,21 @@
         <button id="leave" type="button" class="secondary">Cerrar sesión</button>
       </div>
       <p id="connection" role="status" hidden></p>
-      <section class="panel round-panel" aria-labelledby="round-title">
-        <h2 id="round-title">Ronda</h2>
-        <p id="round-message"></p>
-        <p id="clock" class="clock" aria-hidden="true" hidden></p>
-        <div id="question"></div>
-        <div id="round-results"></div>
-        <div id="actions" class="actions"></div>
-      </section>
+      <div id="room-dashboard" class="room-dashboard">
+        <section class="panel round-panel" aria-labelledby="round-title">
+          <h2 id="round-title">Ronda</h2>
+          <p id="round-message"></p>
+          <p id="clock" class="clock" aria-hidden="true" hidden></p>
+          <div id="question"></div>
+          <div id="actions" class="actions"></div>
+          <div id="round-results"></div>
+        </section>
+        <section id="ranking-panel" class="panel ranking-panel" hidden aria-labelledby="ranking-title">
+          <h2 id="ranking-title">Clasificación</h2>
+          <p id="ranking-scale" hidden></p>
+          <ol id="ranking"></ol>
+        </section>
+      </div>
       <section id="invite-panel" class="panel" hidden aria-labelledby="qr-title">
         <h2 id="qr-title">Acceso para estudiantes</h2>
         <p>Pide al grupo que escanee el QR y seleccione su nombre.</p>
@@ -133,10 +140,6 @@
         <h2>Participantes</h2>
         <p id="attendance"></p>
         <div id="roster"></div>
-      </section>
-      <section id="ranking-panel" class="panel" hidden>
-        <h2>Clasificación</h2>
-        <ol id="ranking"></ol>
       </section>
     </section>
   </main>
