@@ -3,8 +3,18 @@ const activities = [
     description: "Resuelve ejercicios en duelos uno contra uno.", status: "Piloto" },
   { slug: "limites", name: "Laboratorio de límites", section: "simulaciones", category: "Cálculo", symbol: "lim", tone: "mint",
     description: "Explora la relación entre ε y δ al mover los parámetros.", status: "Simulador" },
+  { slug: "cuaderno-funciones", chapter: "limites", name: "Cuaderno de límites", section: "simulaciones", category: "Cálculo", symbol: "ε–δ", tone: "mint",
+    description: "Explora sucesiones, series, límites laterales y la definición ε–δ con gráficas y zoom.", status: "Simulador" },
   { slug: "recta-tangente", name: "Recta tangente", section: "simulaciones", category: "Cálculo", symbol: "f′", tone: "mint",
     description: "Observa cómo cambia la pendiente a lo largo de una curva.", status: "Simulador" },
+  { slug: "derivada-newton", name: "De la secante a la tangente", section: "simulaciones", category: "Cálculo", symbol: "Δx", tone: "mint",
+    description: "Simula el movimiento y aproxima la derivada con rectas secantes, una gráfica y una tabla.", status: "Simulador" },
+  { slug: "cuaderno-funciones", chapter: "funciones", name: "Funciones y ejemplos guiados", section: "simulaciones", category: "Álgebra y trigonometría", symbol: "f(x)", tone: "green",
+    description: "Procesa entradas y construye diagramas, pares ordenados y gráficas de funciones.", status: "Simulador" },
+  { slug: "cuaderno-funciones", chapter: "estatura", name: "Función Estatura", section: "simulaciones", category: "Álgebra y trigonometría", symbol: "cm", tone: "green",
+    description: "Registra estaturas desde una lista de participantes y observa cómo se forma una función.", status: "Simulador" },
+  { slug: "cuaderno-funciones", chapter: "logaritmos", name: "Repaso de logaritmos", section: "simulaciones", category: "Álgebra y trigonometría", symbol: "log", tone: "green",
+    description: "Prueba distintas bases, resuelve retos y compara curvas logarítmicas.", status: "Simulador" },
   { slug: "trigonometria", name: "Trigonometría", section: "simulaciones", category: "Álgebra y trigonometría", symbol: "θ", tone: "green",
     description: "Conecta el círculo unitario con las ondas de seno y coseno.", status: "Simulador" },
   { slug: "continuidad", name: "Continuidad", section: "simulaciones", category: "Cálculo", symbol: "↛", tone: "mint",
@@ -42,10 +52,10 @@ function element(tag, text, className) {
   return node;
 }
 
-function activityCard({ slug, name, category, tone, symbol, description, status }) {
+function activityCard({ slug, chapter, name, category, tone, symbol, description, status }) {
   const item = element("li");
   const link = element("a", "", "activity-card");
-  link.href = `apps/${slug}/`;
+  link.href = `apps/${slug}/${chapter ? `?seccion=${encodeURIComponent(chapter)}` : ""}`;
   const top = element("div", "", "activity-top");
   const mark = element("span", symbol, `activity-symbol tone-${tone}`);
   const arrow = element("span", "↗", "activity-arrow");

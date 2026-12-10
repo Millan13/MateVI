@@ -1,0 +1,1750 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>De la Secante a la Tangente — Simulador de Derivada (ENP UNAM)</title>
+
+  <!-- KaTeX CSS con respaldo automático a cdnjs -->
+  <link id="katex-css" rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css"
+        onerror="this.onerror=null;this.href='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.css';" />
+
+  <!-- KaTeX JS síncrono con respaldo automático a cdnjs -->
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"
+          onload="window.__katexReady && window.__katexReady()"
+          onerror="(function(){var s=document.createElement('script');s.src='https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.11/katex.min.js';s.onload=function(){window.__katexReady && window.__katexReady();};document.head.appendChild(s);})();"></script>
+
+  <style>
+    :root {
+      --navy: #162b5c;
+      --blue: #1d4ed8;
+      --blue-soft: #eff6ff;
+      --orange: #d97706;
+      --orange-bright: #ea580c;
+      --orange-soft: #fff7ed;
+      --green: #059669;
+      --green-soft: #ecfdf5;
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --border: #e2e8f0;
+      --text: #0f172a;
+      --muted: #475569;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html, body {
+      height: 100%;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      overflow: hidden;
+    }
+
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      max-width: 1600px;
+      margin: 0 auto;
+      padding: 10px 14px;
+      gap: 10px;
+    }
+
+    /* HEADER / TOOLBAR */
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 14px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.05);
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .badge-enp {
+      background: var(--navy);
+      color: #fff;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 4px 9px;
+      border-radius: 6px;
+      white-space: nowrap;
+    }
+
+    .brand h1 {
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text);
+      white-space: nowrap;
+    }
+
+    .toolbar-controls {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+    }
+
+    select.fn-select {
+      padding: 6px 10px;
+      border-radius: 8px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--text);
+      cursor: pointer;
+      outline: none;
+    }
+
+    select.fn-select:focus { border-color: var(--blue); }
+
+    .seg-group {
+      display: inline-flex;
+      background: #f1f5f9;
+      border: 1px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 2px;
+    }
+
+    .seg-btn {
+      border: none;
+      background: transparent;
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+
+    .seg-btn.active {
+      background: #fff;
+      color: var(--blue);
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08);
+    }
+
+    .divider-v {
+      width: 1px;
+      height: 22px;
+      background: #cbd5e1;
+      margin: 0 2px;
+    }
+
+    .btn {
+      border: 1px solid transparent;
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      transition: all 0.15s;
+      white-space: nowrap;
+    }
+
+    .btn-primary { background: var(--blue); color: #fff; }
+    .btn-primary:hover { background: #1e40af; }
+
+    .btn-orange { background: var(--orange); color: #fff; }
+    .btn-orange:hover { background: #b45309; }
+
+    .btn-green {
+      background: var(--green-soft);
+      color: #065f46;
+      border-color: #6ee7b7;
+    }
+    .btn-green.active, .btn-green:hover {
+      background: var(--green);
+      color: #fff;
+      border-color: var(--green);
+    }
+
+    .btn-ghost {
+      background: #fff;
+      color: var(--muted);
+      border-color: #cbd5e1;
+    }
+    .btn-ghost:hover { background: #f8fafc; color: var(--text); }
+
+    /* MAIN 2-COLUMN GRID */
+    .workspace {
+      display: grid;
+      grid-template-columns: 1.28fr 1fr;
+      gap: 10px;
+      flex: 1;
+      min-height: 0;
+    }
+
+    .col-left, .col-right {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      min-height: 0;
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 10px 12px;
+      box-shadow: 0 1px 3px rgba(15, 23, 42, 0.04);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 6px;
+      flex-shrink: 0;
+    }
+
+    .card-title-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .card-title {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .warn-pill {
+      background: #fef3c7;
+      color: #92400e;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+      border: 1px solid #fde68a;
+    }
+
+    .status-pill {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 2px 9px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    /* 1D TRACK CARD */
+    .track-card { flex-shrink: 0; }
+
+    .track-canvas-wrap {
+      width: 100%;
+      height: 76px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .track-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 6px;
+      font-size: 11.5px;
+      color: var(--muted);
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .legend {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .legend-item { display: inline-flex; align-items: center; gap: 5px; }
+    .dot { width: 9px; height: 9px; border-radius: 50%; display: inline-block; }
+    .dot-blue { background: var(--navy); }
+    .dot-orange { background: var(--orange); }
+    .dot-green { background: var(--green); }
+
+    /* 2D GRAPH CARD */
+    .graph-card {
+      flex: 1;
+      min-height: 220px;
+    }
+
+    .graph-canvas-wrap {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      background: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    canvas { display: block; width: 100%; height: 100%; }
+
+    /* SLIDERS ROW */
+    .sliders-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      flex-shrink: 0;
+    }
+
+    .slider-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 8px 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .slider-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    .val-badge {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12.5px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .val-blue { background: var(--blue-soft); color: var(--blue); border: 1px solid #bfdbfe; }
+    .val-orange { background: var(--orange-soft); color: #b45309; border: 1px solid #fed7aa; }
+
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--blue);
+      cursor: pointer;
+      height: 5px;
+    }
+
+    input[type="range"].orange-slider { accent-color: var(--orange); }
+
+    .slider-bounds {
+      display: flex;
+      justify-content: space-between;
+      font-size: 10.5px;
+      color: #64748b;
+    }
+
+    /* RIGHT COLUMN: FORMULA CARDS */
+    .step-card {
+      border-left: 4px solid var(--orange);
+      padding: 9px 12px;
+      flex-shrink: 0;
+    }
+
+    .step-card.step-2 { border-left-color: var(--blue); }
+
+    .step-label {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+
+    .msec-pill {
+      background: #fffbeb;
+      color: #b45309;
+      border: 1px solid #fcd34d;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 6px;
+    }
+
+    .hint-pill {
+      font-size: 11.5px;
+      color: var(--muted);
+      background: #f8fafc;
+      padding: 2px 7px;
+      border-radius: 6px;
+      border: 1px solid #e2e8f0;
+    }
+
+    .math-display {
+      padding: 4px 2px 2px;
+      overflow-x: auto;
+      overflow-y: hidden;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      font-size: 15px;
+    }
+
+    /* TABS CARD */
+    .tabs-card {
+      flex: 1;
+      min-height: 0;
+      padding: 0;
+      overflow: hidden;
+    }
+
+    .tabs-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      border-bottom: 1px solid var(--border);
+      background: #f8fafc;
+      flex-shrink: 0;
+    }
+
+    .tab-btns { display: flex; gap: 4px; }
+
+    .tab-btn {
+      border: none;
+      background: transparent;
+      padding: 9px 12px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all 0.15s;
+    }
+
+    .tab-btn.active {
+      color: var(--blue);
+      border-bottom-color: var(--blue);
+      background: #fff;
+    }
+
+    .steps-count {
+      font-size: 11.5px;
+      color: var(--muted);
+      font-weight: 600;
+    }
+
+    .tab-panel {
+      display: none;
+      flex: 1;
+      min-height: 0;
+      overflow-y: auto;
+      padding: 10px 12px;
+    }
+
+    .tab-panel.active { display: flex; flex-direction: column; gap: 8px; }
+
+    /* CONVERGENCE TABLE */
+    table.conv-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+
+    table.conv-table th {
+      text-align: right;
+      padding: 6px 8px;
+      background: #f8fafc;
+      color: var(--muted);
+      font-weight: 700;
+      border-bottom: 1px solid var(--border);
+      position: sticky;
+      top: 0;
+      z-index: 1;
+    }
+
+    table.conv-table th:first-child,
+    table.conv-table td:first-child { text-align: left; }
+
+    table.conv-table td {
+      text-align: right;
+      padding: 6px 8px;
+      border-bottom: 1px solid #f1f5f9;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+    }
+
+    table.conv-table tr.row-current td {
+      background: #fffbeb;
+      color: #92400e;
+      font-weight: 700;
+    }
+
+    table.conv-table tr.row-limit td {
+      background: var(--green-soft);
+      color: #065f46;
+      font-weight: 700;
+      border-top: 2px solid #6ee7b7;
+    }
+
+    /* LIMIT & NOTATIONS TAB */
+    .limit-box {
+      background: var(--green-soft);
+      border: 1px solid #86efac;
+      border-radius: 10px;
+      padding: 9px 12px;
+      text-align: center;
+      flex-shrink: 0;
+    }
+
+    .limit-box-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      letter-spacing: 0.05em;
+      color: #047857;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .limit-formula {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 44px;
+      font-size: 16px;
+    }
+
+    .limit-eval {
+      margin-top: 4px;
+      font-size: 12px;
+      color: #065f46;
+      font-weight: 600;
+    }
+
+    .notations-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .not-card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .not-title {
+      font-size: 10.5px;
+      font-weight: 800;
+      color: #3730a3;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+    }
+
+    .not-math {
+      background: #fff;
+      border: 1px solid #e2e8f0;
+      border-radius: 7px;
+      padding: 6px 4px;
+      min-height: 42px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 15px;
+    }
+
+    .not-desc {
+      font-size: 11px;
+      line-height: 1.35;
+      color: var(--muted);
+    }
+
+    /* Fallback HTML math styling (only used if completely offline without KaTeX) */
+    .fb-math {
+      font-family: "Times New Roman", Cambria, Georgia, serif;
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 1.05em;
+      white-space: nowrap;
+    }
+    .fb-math i { font-style: italic; padding-right: 1px; }
+    .fb-frac {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      vertical-align: middle;
+      margin: 0 3px;
+      line-height: 1.15;
+    }
+    .fb-num { border-bottom: 1.2px solid currentColor; padding: 0 4px 2px; }
+    .fb-den { padding: 2px 4px 0; }
+    .fb-lim {
+      display: inline-flex;
+      flex-direction: column;
+      align-items: center;
+      line-height: 1;
+      margin: 0 3px;
+    }
+    .fb-lim-sub { font-size: 0.68em; margin-top: 1px; }
+    .fb-dot { position: relative; display: inline-block; }
+    .fb-dot::after {
+      content: "•";
+      position: absolute;
+      top: -0.58em;
+      left: 50%;
+      transform: translateX(-40%);
+      font-size: 0.65em;
+      font-style: normal;
+    }
+
+    /* KaTeX fine-tuning */
+    .katex { font-size: 1.05em; }
+    .katex-display { margin: 0 !important; }
+
+    /* Responsive fallback for smaller screens */
+    @media (max-width: 1024px) {
+      html, body { overflow: auto; height: auto; }
+      .app { height: auto; }
+      .workspace { grid-template-columns: 1fr; }
+      .graph-card { min-height: 320px; }
+      .tabs-card { min-height: 360px; }
+    }
+  </style>
+  <link rel="stylesheet" href="../../assets/lab-navigation.css">
+</head>
+<body>
+  <div class="app">
+    <!-- TOP BAR -->
+    <header class="topbar">
+      <div class="brand">
+        <span class="badge-enp">MAT. VI · ENP UNAM</span>
+        <h1>De la Secante a la Tangente</h1>
+      </div>
+
+      <a class="matevi-return" href="../../#simulaciones">← Simulaciones de MateVI</a>
+
+      <div class="toolbar-controls">
+        <select id="fnSelect" class="fn-select" aria-label="Seleccionar función"></select>
+
+        <div class="seg-group" role="group" aria-label="Variable independiente">
+          <button id="btnVarX" class="seg-btn active" type="button">f(x)</button>
+          <button id="btnVarT" class="seg-btn" type="button">f(t)</button>
+        </div>
+
+        <div class="seg-group" role="group" aria-label="Notación de incremento">
+          <button id="btnIncDelta" class="seg-btn active" type="button">Δx</button>
+          <button id="btnIncH" class="seg-btn" type="button">h</button>
+        </div>
+
+        <span class="divider-v"></span>
+
+        <button id="btnSim" class="btn btn-primary" type="button">▶ Simular</button>
+        <button id="btnStep" class="btn btn-orange" type="button" title="Acerca P₂ en ¼ de la distancia restante (reduce 25% el incremento)">−¼ Acercar paso</button>
+        <button id="btnTangent" class="btn btn-green" type="button">Ver Tangente y Límite</button>
+        <button id="btnReset" class="btn btn-ghost" type="button">Reiniciar</button>
+      </div>
+    </header>
+
+    <!-- WORKSPACE -->
+    <main class="workspace">
+      <!-- LEFT COLUMN -->
+      <section class="col-left">
+        <!-- 1D LINEAR TRACK -->
+        <div class="card track-card">
+          <div class="card-header">
+            <div class="card-title-row">
+              <span class="warn-pill">⚠ La curva NO es la carretera</span>
+              <span class="card-title">Movimiento real del cuerpo en línea recta (1D)</span>
+            </div>
+            <span id="trackStatus" class="status-pill">Pos: 1.00 m | m_sec: 5.000</span>
+          </div>
+          <div class="track-canvas-wrap">
+            <canvas id="trackCanvas"></canvas>
+          </div>
+          <div class="track-footer">
+            <div class="legend">
+              <span class="legend-item"><span class="dot dot-blue"></span> <span id="legendBody">Cuerpo real: f(x)</span></span>
+              <span class="legend-item"><span class="dot dot-orange"></span> Razón promedio constante (secante)</span>
+            </div>
+            <strong id="deltaYReadout" style="font-family: ui-monospace, monospace; color: var(--text);">Δy = +15.00 m</strong>
+          </div>
+        </div>
+
+        <!-- 2D GRAPH -->
+        <div class="card graph-card">
+          <div class="card-header">
+            <span id="graphTitle" class="card-title">Gráfica Cartesiana: Función f(x) vs. Variable x</span>
+            <div class="legend">
+              <span class="legend-item"><span class="dot dot-blue"></span> Curva</span>
+              <span class="legend-item"><span class="dot dot-orange"></span> Secante</span>
+              <span class="legend-item"><span class="dot dot-green"></span> Tangente</span>
+            </div>
+          </div>
+          <div class="graph-canvas-wrap">
+            <canvas id="graphCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- SLIDERS -->
+        <div class="sliders-row">
+          <div class="slider-card">
+            <div class="slider-top">
+              <span id="lblSliderX1">Punto fijo x₁</span>
+              <span id="valX1" class="val-badge val-blue">1.00</span>
+            </div>
+            <input id="sliderX1" type="range" min="0" max="4" step="0.05" value="1" />
+            <div class="slider-bounds">
+              <span>0.00</span>
+              <span>2.00</span>
+              <span>4.00</span>
+            </div>
+          </div>
+
+          <div class="slider-card">
+            <div class="slider-top">
+              <span id="lblSliderDx">Incremento Δx</span>
+              <span id="valDx" class="val-badge val-orange">3.000</span>
+            </div>
+            <input id="sliderDx" class="orange-slider" type="range" min="0.001" max="5" step="0.001" value="3" />
+            <div class="slider-bounds">
+              <span>0.001 (→ 0)</span>
+              <span>2.50</span>
+              <span>5.00</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- RIGHT COLUMN -->
+      <section class="col-right">
+        <!-- STEP 1 -->
+        <div class="card step-card">
+          <div class="card-header">
+            <span id="step1Title" class="step-label">Paso 1 — Pendiente entre x₁ y x₂</span>
+            <span id="msecBadge" class="msec-pill">m_sec = 5.0000</span>
+          </div>
+          <div id="mathStep1" class="math-display"></div>
+        </div>
+
+        <!-- STEP 2 -->
+        <div class="card step-card step-2">
+          <div class="card-header">
+            <span id="step2Title" class="step-label">Paso 2 — Solo en términos de x₁ y Δx</span>
+            <span id="step2Hint" class="hint-pill"></span>
+          </div>
+          <div id="mathStep2" class="math-display"></div>
+        </div>
+
+        <!-- TABS CARD -->
+        <div class="card tabs-card">
+          <div class="tabs-header">
+            <div class="tab-btns">
+              <button id="tabBtnTable" class="tab-btn active" type="button">Tabla de aproximaciones</button>
+              <button id="tabBtnLimit" class="tab-btn" type="button">Límite y Notaciones</button>
+            </div>
+            <span id="stepsBadge" class="steps-count">0 pasos</span>
+          </div>
+
+          <!-- TAB 1: TABLE -->
+          <div id="tabPanelTable" class="tab-panel active">
+            <table class="conv-table">
+              <thead>
+                <tr>
+                  <th>Iteración</th>
+                  <th id="thX2">x₂</th>
+                  <th id="thDx">Δx</th>
+                  <th id="thDy">Δy</th>
+                  <th id="thMsec">m_sec</th>
+                </tr>
+              </thead>
+              <tbody id="tableBody"></tbody>
+            </table>
+          </div>
+
+          <!-- TAB 2: LIMIT & NOTATIONS -->
+          <div id="tabPanelLimit" class="tab-panel">
+            <div class="limit-box">
+              <div class="limit-box-title">Definición de la derivada como límite</div>
+              <div id="mathLimitDef" class="limit-formula"></div>
+              <div id="limitEvalText" class="limit-eval"></div>
+            </div>
+
+            <div class="notations-grid">
+              <div class="not-card">
+                <div class="not-title">Newton (Fluxiones)</div>
+                <div id="mathNewton" class="not-math"></div>
+                <div class="not-desc">El punto superior indica la "fluxión" o velocidad instantánea con que fluye una magnitud en el tiempo.</div>
+              </div>
+              <div class="not-card">
+                <div class="not-title">Leibniz (Diferenciales)</div>
+                <div id="mathLeibniz" class="not-math"></div>
+                <div class="not-desc">Evoca el cociente de incrementos infinitesimales (de Δy/Δx hacia dy/dx). Muy útil en física.</div>
+              </div>
+              <div class="not-card">
+                <div class="not-title">Lagrange (Prima)</div>
+                <div id="mathLagrange" class="not-math"></div>
+                <div class="not-desc">La más usada en cálculo escolar: enfatiza que la derivada es una nueva función obtenida de f.</div>
+              </div>
+              <div class="not-card">
+                <div class="not-title">Cauchy (Operador)</div>
+                <div id="mathCauchy" class="not-math"></div>
+                <div class="not-desc">Presenta la derivación como un operador que actúa sobre la función respecto a la variable del subíndice.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    // =========================================================================
+    // 1. FUNCIONES CON SENTIDO FÍSICO
+    // =========================================================================
+    const FUNCTIONS = [
+      {
+        id: 'quad',
+        label: (v) => `Acel. constante: f(${v}) = ${v}²`,
+        f: (x) => x * x,
+        df: (x) => 2 * x
+      },
+      {
+        id: 'cubic',
+        label: (v) => `Acel. variable: f(${v}) = 0.2${v}³`,
+        f: (x) => 0.2 * x * x * x,
+        df: (x) => 0.6 * x * x
+      },
+      {
+        id: 'sine',
+        label: (v) => `Oscilatorio (ida y vuelta): f(${v}) = 4·sen(${v}) + 5`,
+        f: (x) => 4 * Math.sin(x) + 5,
+        df: (x) => 4 * Math.cos(x)
+      },
+      {
+        id: 'brake',
+        label: (v) => `Frenado parabólico: f(${v}) = -0.4${v}² + 3.6${v} + 1`,
+        f: (x) => -0.4 * x * x + 3.6 * x + 1,
+        df: (x) => -0.8 * x + 3.6
+      }
+    ];
+
+    // =========================================================================
+    // 2. ESTADO DEL SIMULADOR
+    // =========================================================================
+    const state = {
+      fnIndex: 0,
+      varName: 'x',      // 'x' o 't'
+      incMode: 'delta',  // 'delta' o 'h'
+      x1: 1.0,
+      dx: 3.0,
+      showTangent: false,
+      secantTrail: [],   // [{x1, x2, y1, y2, msec}]
+      historyRows: [],   // [{step, x2, dx, dy, msec}]
+      animating: false,
+      animProgress: 0,   // 0..1
+      animLastTs: 0,
+      activeTab: 'table' // 'table' o 'limit'
+    };
+
+    // =========================================================================
+    // 3. HELPER ROBUSTO DE RENDERIZADO KATEX + RESPALDO HTML NATIVO
+    // =========================================================================
+    function renderMath(el, tex, fallbackHtml, displayMode = false) {
+      if (!el) return;
+      if (typeof window.katex !== 'undefined' && typeof window.katex.render === 'function') {
+        try {
+          window.katex.render(tex, el, {
+            displayMode: displayMode,
+            throwOnError: false,
+            strict: false,
+            trust: true
+          });
+          return;
+        } catch (err) {
+          // Si fallara por cualquier motivo, cae al respaldo limpio
+        }
+      }
+      el.innerHTML = `<span class="fb-math">${fallbackHtml}</span>`;
+    }
+
+    // Callback cuando KaTeX termine de cargar (incluso desde CDN de respaldo)
+    window.__katexReady = function () {
+      updateAll();
+    };
+    window.addEventListener('load', function () {
+      updateAll();
+    });
+
+    // =========================================================================
+    // 4. REFERENCIAS AL DOM
+    // =========================================================================
+    const els = {
+      fnSelect: document.getElementById('fnSelect'),
+      btnVarX: document.getElementById('btnVarX'),
+      btnVarT: document.getElementById('btnVarT'),
+      btnIncDelta: document.getElementById('btnIncDelta'),
+      btnIncH: document.getElementById('btnIncH'),
+      btnSim: document.getElementById('btnSim'),
+      btnStep: document.getElementById('btnStep'),
+      btnTangent: document.getElementById('btnTangent'),
+      btnReset: document.getElementById('btnReset'),
+
+      trackCanvas: document.getElementById('trackCanvas'),
+      graphCanvas: document.getElementById('graphCanvas'),
+      trackStatus: document.getElementById('trackStatus'),
+      legendBody: document.getElementById('legendBody'),
+      deltaYReadout: document.getElementById('deltaYReadout'),
+      graphTitle: document.getElementById('graphTitle'),
+
+      lblSliderX1: document.getElementById('lblSliderX1'),
+      lblSliderDx: document.getElementById('lblSliderDx'),
+      sliderX1: document.getElementById('sliderX1'),
+      sliderDx: document.getElementById('sliderDx'),
+      valX1: document.getElementById('valX1'),
+      valDx: document.getElementById('valDx'),
+
+      step1Title: document.getElementById('step1Title'),
+      step2Title: document.getElementById('step2Title'),
+      step2Hint: document.getElementById('step2Hint'),
+      msecBadge: document.getElementById('msecBadge'),
+      mathStep1: document.getElementById('mathStep1'),
+      mathStep2: document.getElementById('mathStep2'),
+
+      tabBtnTable: document.getElementById('tabBtnTable'),
+      tabBtnLimit: document.getElementById('tabBtnLimit'),
+      tabPanelTable: document.getElementById('tabPanelTable'),
+      tabPanelLimit: document.getElementById('tabPanelLimit'),
+      stepsBadge: document.getElementById('stepsBadge'),
+
+      thX2: document.getElementById('thX2'),
+      thDx: document.getElementById('thDx'),
+      thDy: document.getElementById('thDy'),
+      thMsec: document.getElementById('thMsec'),
+      tableBody: document.getElementById('tableBody'),
+
+      mathLimitDef: document.getElementById('mathLimitDef'),
+      limitEvalText: document.getElementById('limitEvalText'),
+      mathNewton: document.getElementById('mathNewton'),
+      mathLeibniz: document.getElementById('mathLeibniz'),
+      mathLagrange: document.getElementById('mathLagrange'),
+      mathCauchy: document.getElementById('mathCauchy')
+    };
+
+    // =========================================================================
+    // 5. UTILIDADES MATEMÁTICAS Y FORMATO
+    // =========================================================================
+    function currentFn() { return FUNCTIONS[state.fnIndex]; }
+
+    function incTex() {
+      return state.incMode === 'delta' ? `\\Delta ${state.varName}` : 'h';
+    }
+
+    function incPlain() {
+      return state.incMode === 'delta' ? `Δ${state.varName}` : 'h';
+    }
+
+    function fmtNum(n, dec = 2) {
+      if (!isFinite(n)) return '0.00';
+      return n.toFixed(dec);
+    }
+
+    function fmtSigned(n, dec = 2) {
+      const s = n >= 0 ? '+' : '';
+      return s + n.toFixed(dec);
+    }
+
+    function niceStep(range, targetTicks = 6) {
+      if (range <= 0) return 1;
+      const rough = range / targetTicks;
+      const mag = Math.pow(10, Math.floor(Math.log10(rough)));
+      const norm = rough / mag;
+      let step;
+      if (norm <= 1.5) step = 1;
+      else if (norm <= 3) step = 2;
+      else if (norm <= 7) step = 5;
+      else step = 10;
+      return step * mag;
+    }
+
+    function populateFnSelect() {
+      const prev = state.fnIndex;
+      els.fnSelect.innerHTML = '';
+      FUNCTIONS.forEach((fn, idx) => {
+        const opt = document.createElement('option');
+        opt.value = idx;
+        opt.textContent = fn.label(state.varName);
+        els.fnSelect.appendChild(opt);
+      });
+      els.fnSelect.value = prev;
+    }
+
+    // =========================================================================
+    // 6. ACTUALIZACIÓN DE UI, FÓRMULAS Y TABLA
+    // =========================================================================
+    function updateAll() {
+      const fn = currentFn();
+      const v = state.varName;
+      const incT = incTex();
+      const incP = incPlain();
+
+      const x1 = state.x1;
+      const dx = state.dx;
+      const x2 = x1 + dx;
+      const y1 = fn.f(x1);
+      const y2 = fn.f(x2);
+      const dy = y2 - y1;
+      const msec = dy / dx;
+      const mtan = fn.df(x1);
+
+      // Etiquetas de botones y textos
+      els.btnIncDelta.textContent = `Δ${v}`;
+      els.legendBody.textContent = `Cuerpo real: f(${v})`;
+      els.graphTitle.textContent = `Gráfica Cartesiana: Función f(${v}) vs. ${v === 't' ? 'Tiempo t' : 'Variable x'}`;
+
+      const curX = state.animating ? x1 + state.animProgress * dx : x1;
+      const curY = fn.f(curX);
+      els.trackStatus.textContent = `Pos: ${fmtNum(curY, 2)} m | m_sec: ${fmtNum(msec, 3)}`;
+      els.deltaYReadout.textContent = `Δy = ${fmtSigned(dy, 2)} m`;
+
+      // Sliders labels con KaTeX
+      renderMath(els.lblSliderX1, `\\text{Punto fijo } ${v}_1`, `Punto fijo <i>${v}</i><sub>1</sub>`);
+      renderMath(els.lblSliderDx, `\\text{Incremento } ${incT}`, `Incremento ${incP}`);
+      els.valX1.textContent = fmtNum(x1, 2);
+      els.valDx.textContent = dx < 0.01 ? fmtNum(dx, 4) : fmtNum(dx, 3);
+
+      // Paso 1
+      els.step1Title.textContent = `Paso 1 — Pendiente entre ${v}₁ y ${v}₂`;
+      els.msecBadge.textContent = `m_sec = ${fmtNum(msec, 4)}`;
+
+      const y1Str = y1 < 0 ? `(${fmtNum(y1, 2)})` : fmtNum(y1, 2);
+      const texStep1 = `m_{\\text{sec}} = \\dfrac{f(${v}_2) - f(${v}_1)}{${v}_2 - ${v}_1} = \\dfrac{${fmtNum(y2, 2)} - ${y1Str}}{${fmtNum(x2, 2)} - ${fmtNum(x1, 2)}} = ${fmtNum(msec, 4)}`;
+      const fbStep1 = `<i>m</i><sub>sec</sub> = <span class="fb-frac"><span class="fb-num"><i>f</i>(<i>${v}</i><sub>2</sub>) − <i>f</i>(<i>${v}</i><sub>1</sub>)</span><span class="fb-den"><i>${v}</i><sub>2</sub> − <i>${v}</i><sub>1</sub></span></span> = <span class="fb-frac"><span class="fb-num">${fmtNum(y2, 2)} − ${y1Str}</span><span class="fb-den">${fmtNum(x2, 2)} − ${fmtNum(x1, 2)}</span></span> = <strong>${fmtNum(msec, 4)}</strong>`;
+      renderMath(els.mathStep1, texStep1, fbStep1, false);
+
+      // Paso 2
+      els.step2Title.textContent = `Paso 2 — Solo en términos de ${v}₁ y ${incP}`;
+      renderMath(els.step2Hint, `${v}_2 = ${v}_1 + ${incT}`, `<i>${v}</i><sub>2</sub> = <i>${v}</i><sub>1</sub> + ${incP}`, false);
+
+      const dxStr = dx < 0.01 ? fmtNum(dx, 4) : fmtNum(dx, 2);
+      const texStep2 = `m_{\\text{sec}} = \\dfrac{f(${v}_1 + ${incT}) - f(${v}_1)}{${incT}} = \\dfrac{f(${fmtNum(x1, 2)} + ${dxStr}) - f(${fmtNum(x1, 2)})}{${dxStr}}`;
+      const fbStep2 = `<i>m</i><sub>sec</sub> = <span class="fb-frac"><span class="fb-num"><i>f</i>(<i>${v}</i><sub>1</sub> + ${incP}) − <i>f</i>(<i>${v}</i><sub>1</sub>)</span><span class="fb-den">${incP}</span></span> = <span class="fb-frac"><span class="fb-num"><i>f</i>(${fmtNum(x1, 2)} + ${dxStr}) − <i>f</i>(${fmtNum(x1, 2)})</span><span class="fb-den">${dxStr}</span></span>`;
+      renderMath(els.mathStep2, texStep2, fbStep2, false);
+
+      // Encabezados de tabla con KaTeX
+      renderMath(els.thX2, `${v}_2`, `<i>${v}</i><sub>2</sub>`);
+      renderMath(els.thDx, `${incT}`, `${incP}`);
+      renderMath(els.thDy, `\\Delta y`, `Δ<i>y</i>`);
+      renderMath(els.thMsec, `m_{\\text{sec}}`, `<i>m</i><sub>sec</sub>`);
+
+      // Cuerpo de la tabla
+      els.stepsBadge.textContent = `${state.historyRows.length} ${state.historyRows.length === 1 ? 'paso' : 'pasos'}`;
+      let rowsHtml = '';
+      state.historyRows.forEach((r) => {
+        rowsHtml += `
+          <tr>
+            <td>Paso ${r.step}</td>
+            <td>${fmtNum(r.x2, 4)}</td>
+            <td>${r.dx < 0.001 ? r.dx.toExponential(2) : fmtNum(r.dx, 4)}</td>
+            <td>${fmtNum(r.dy, 4)}</td>
+            <td>${fmtNum(r.msec, 4)}</td>
+          </tr>
+        `;
+      });
+
+      rowsHtml += `
+        <tr class="row-current">
+          <td>Actual</td>
+          <td>${fmtNum(x2, 4)}</td>
+          <td>${dx < 0.001 ? dx.toExponential(2) : fmtNum(dx, 4)}</td>
+          <td>${fmtNum(dy, 4)}</td>
+          <td>${fmtNum(msec, 4)}</td>
+        </tr>
+      `;
+
+      if (state.showTangent) {
+        rowsHtml += `
+          <tr class="row-limit">
+            <td>Límite (→ 0)</td>
+            <td>${fmtNum(x1, 4)}</td>
+            <td>0</td>
+            <td>0</td>
+            <td>${fmtNum(mtan, 4)}</td>
+          </tr>
+        `;
+      }
+      els.tableBody.innerHTML = rowsHtml;
+
+      // Definición de la derivada como límite
+      const texLimit = `f'(${v}) = \\lim_{${incT} \\to 0} \\dfrac{f(${v} + ${incT}) - f(${v})}{${incT}}`;
+      const fbLimit = `<i>f</i>&prime;(<i>${v}</i>) = <span class="fb-lim"><span>lím</span><span class="fb-lim-sub">${incP} → 0</span></span> <span class="fb-frac"><span class="fb-num"><i>f</i>(<i>${v}</i> + ${incP}) − <i>f</i>(<i>${v}</i>)</span><span class="fb-den">${incP}</span></span>`;
+      renderMath(els.mathLimitDef, texLimit, fbLimit, false);
+
+      els.limitEvalText.innerHTML = state.showTangent
+        ? `En ${v}₁ = ${fmtNum(x1, 2)}, la pendiente exacta de la tangente es <strong>f'(${fmtNum(x1, 2)}) = ${fmtNum(mtan, 4)}</strong>`
+        : `Activa "Ver Tangente y Límite" para revelar la pendiente instantánea exacta en ${v}₁ = ${fmtNum(x1, 2)}.`;
+
+      // Notaciones clásicas (con "o" sin tilde y KaTeX real)
+      renderMath(
+        els.mathNewton,
+        `\\dot{y} \\;\\text{ o }\\; \\dot{f}(${v})`,
+        `<span class="fb-dot"><i>y</i></span> &nbsp;o&nbsp; <span class="fb-dot"><i>f</i></span>(<i>${v}</i>)`
+      );
+      renderMath(
+        els.mathLeibniz,
+        `\\dfrac{dy}{d${v}} \\;\\text{ o }\\; \\dfrac{df}{d${v}}`,
+        `<span class="fb-frac"><span class="fb-num">d<i>y</i></span><span class="fb-den">d<i>${v}</i></span></span> &nbsp;o&nbsp; <span class="fb-frac"><span class="fb-num">d<i>f</i></span><span class="fb-den">d<i>${v}</i></span></span>`
+      );
+      renderMath(
+        els.mathLagrange,
+        `f'(${v}) \\;\\text{ o }\\; y'`,
+        `<i>f</i>&prime;(<i>${v}</i>) &nbsp;o&nbsp; <i>y</i>&prime;`
+      );
+      renderMath(
+        els.mathCauchy,
+        `D_{${v}} f(${v})`,
+        `D<sub><i>${v}</i></sub><i>f</i>(<i>${v}</i>)`
+      );
+
+      drawTrack();
+      drawGraph();
+    }
+
+    // =========================================================================
+    // 7. CANVAS 1D: PISTA RECTILÍNEA (ROMPE EL MITO DE LA CARRETERA)
+    // =========================================================================
+    function getWorldBounds() {
+      const fn = currentFn();
+      const x1 = state.x1;
+      const x2 = x1 + state.dx;
+      const xMin = 0;
+      const xMax = Math.max(5, Math.ceil((x2 + 0.6) * 2) / 2);
+
+      let yMin = Infinity;
+      let yMax = -Infinity;
+      const samples = 120;
+      for (let i = 0; i <= samples; i++) {
+        const x = xMin + (i / samples) * (xMax - xMin);
+        const y = fn.f(x);
+        if (y < yMin) yMin = y;
+        if (y > yMax) yMax = y;
+      }
+      yMin = Math.min(0, yMin);
+      const yPad = Math.max(1.5, (yMax - yMin) * 0.14);
+      yMin = Math.floor(yMin - yPad * 0.4);
+      yMax = Math.ceil(yMax + yPad);
+      if (yMax <= yMin + 1) yMax = yMin + 5;
+
+      return { xMin, xMax, yMin, yMax };
+    }
+
+    function setupHiDPI(canvas) {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      const dpr = window.devicePixelRatio || 1;
+      const w = Math.max(100, Math.floor(rect.width));
+      const h = Math.max(60, Math.floor(rect.height));
+      if (canvas.width !== Math.floor(w * dpr) || canvas.height !== Math.floor(h * dpr)) {
+        canvas.width = Math.floor(w * dpr);
+        canvas.height = Math.floor(h * dpr);
+      }
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, w, h };
+    }
+
+    function drawPillLabel(ctx, text, cx, cy, strokeColor, textColor, bgColor = '#ffffff') {
+      ctx.save();
+      ctx.font = '600 11px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      const padX = 7;
+      const tw = ctx.measureText(text).width;
+      const bw = tw + padX * 2;
+      const bh = 20;
+      const x = cx - bw / 2;
+      const y = cy - bh / 2;
+
+      ctx.fillStyle = bgColor;
+      ctx.strokeStyle = strokeColor;
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(x, y, bw, bh, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = textColor;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, cx, cy + 0.5);
+      ctx.restore();
+    }
+
+    function drawTrack() {
+      const { ctx, w, h } = setupHiDPI(els.trackCanvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const fn = currentFn();
+      const v = state.varName;
+      const x1 = state.x1;
+      const x2 = x1 + state.dx;
+      const y1 = fn.f(x1);
+      const y2 = fn.f(x2);
+      const { yMin, yMax } = getWorldBounds();
+
+      const padL = 28, padR = 28;
+      const trackY = h * 0.56;
+      const mapPos = (pos) => padL + ((pos - yMin) / (yMax - yMin)) * (w - padL - padR);
+
+      // Riel base
+      ctx.save();
+      ctx.fillStyle = '#e2e8f0';
+      ctx.beginPath();
+      ctx.roundRect(padL - 8, trackY - 7, w - padL - padR + 16, 14, 7);
+      ctx.fill();
+
+      // Línea central punteada
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.2;
+      ctx.setLineDash([5, 5]);
+      ctx.beginPath();
+      ctx.moveTo(padL, trackY);
+      ctx.lineTo(w - padR, trackY);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Graduación dinámica
+      const step = niceStep(yMax - yMin, 7);
+      const firstTick = Math.ceil(yMin / step) * step;
+      ctx.font = '500 10px ui-monospace, monospace';
+      ctx.fillStyle = '#64748b';
+      ctx.textAlign = 'center';
+      for (let t = firstTick; t <= yMax + 1e-6; t += step) {
+        const px = mapPos(t);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(px, trackY + 7);
+        ctx.lineTo(px, trackY + 12);
+        ctx.stroke();
+        ctx.fillText(`${Math.round(t * 10) / 10}m`, px, trackY + 23);
+      }
+
+      // Segmento de desplazamiento Δy
+      const p1x = mapPos(y1);
+      const p2x = mapPos(y2);
+      ctx.strokeStyle = 'rgba(217, 119, 6, 0.55)';
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(p1x, trackY);
+      ctx.lineTo(p2x, trackY);
+      ctx.stroke();
+
+      // Marcas f(x1) y f(x2)
+      ctx.fillStyle = '#162b5c';
+      ctx.beginPath();
+      ctx.arc(p1x, trackY, 4, 0, Math.PI * 2);
+      ctx.fill();
+
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.arc(p2x, trackY, 4.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Posición actual durante la simulación
+      const prog = state.animating ? state.animProgress : 0;
+      const realPos = fn.f(x1 + prog * state.dx);
+      const avgPos = y1 + prog * (y2 - y1);
+
+      const realX = mapPos(realPos);
+      const avgX = mapPos(avgPos);
+
+      // Cuerpo fantasma naranja (velocidad promedio constante)
+      if (state.animating) {
+        ctx.fillStyle = 'rgba(234, 88, 12, 0.85)';
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(avgX, trackY, 7, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Cuerpo real azul (cápsula)
+      ctx.fillStyle = '#162b5c';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(realX - 10, trackY - 6.5, 20, 13, 6);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#60a5fa';
+      ctx.beginPath();
+      ctx.arc(realX + (y2 >= y1 ? 4 : -4), trackY, 2.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Etiquetas f(x1) y f(x2) evitando traslapes
+      const clampX = (x) => Math.max(48, Math.min(w - 48, x));
+      let l1x = clampX(p1x);
+      let l2x = clampX(p2x);
+      if (Math.abs(l2x - l1x) < 88) {
+        if (l1x <= l2x) {
+          l1x = Math.max(48, l1x - 44);
+          l2x = Math.min(w - 48, l1x + 90);
+        } else {
+          l2x = Math.max(48, l2x - 44);
+          l1x = Math.min(w - 48, l2x + 90);
+        }
+      }
+
+      drawPillLabel(ctx, `f(${v}₁)=${fmtNum(y1, 1)}`, l1x, 16, '#1d4ed8', '#162b5c', '#eff6ff');
+      drawPillLabel(ctx, `f(${v}₂)=${fmtNum(y2, 1)}`, l2x, 16, '#d97706', '#b45309', '#fff7ed');
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 8. CANVAS 2D: GRÁFICA CARTESIANA CON REESCALADO DINÁMICO
+    // =========================================================================
+    function drawGraph() {
+      const { ctx, w, h } = setupHiDPI(els.graphCanvas);
+      ctx.clearRect(0, 0, w, h);
+
+      const fn = currentFn();
+      const v = state.varName;
+      const incP = incPlain();
+      const x1 = state.x1;
+      const dx = state.dx;
+      const x2 = x1 + dx;
+      const y1 = fn.f(x1);
+      const y2 = fn.f(x2);
+      const msec = (y2 - y1) / dx;
+      const mtan = fn.df(x1);
+
+      const { xMin, xMax, yMin, yMax } = getWorldBounds();
+
+      const padL = 50, padR = 20, padT = 18, padB = 38;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const toX = (x) => padL + ((x - xMin) / (xMax - xMin)) * plotW;
+      const toY = (y) => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+      // Rejilla suave
+      const xStep = niceStep(xMax - xMin, 8);
+      const yStep = niceStep(yMax - yMin, 6);
+
+      ctx.save();
+      ctx.strokeStyle = '#f1f5f9';
+      ctx.lineWidth = 1;
+
+      for (let gx = Math.ceil(xMin / xStep) * xStep; gx <= xMax + 1e-6; gx += xStep) {
+        const px = toX(gx);
+        ctx.beginPath();
+        ctx.moveTo(px, padT);
+        ctx.lineTo(px, padT + plotH);
+        ctx.stroke();
+      }
+      for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax + 1e-6; gy += yStep) {
+        const py = toY(gy);
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + plotW, py);
+        ctx.stroke();
+      }
+
+      // Ejes
+      const axisY = toY(Math.max(yMin, Math.min(yMax, 0)));
+      const axisX = toX(Math.max(xMin, Math.min(xMax, 0)));
+
+      ctx.strokeStyle = '#475569';
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.moveTo(padL, axisY);
+      ctx.lineTo(padL + plotW, axisY);
+      ctx.moveTo(axisX, padT);
+      ctx.lineTo(axisX, padT + plotH);
+      ctx.stroke();
+
+      // Etiquetas de ticks
+      ctx.font = '500 10.5px ui-monospace, monospace';
+      ctx.fillStyle = '#475569';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      for (let gx = Math.ceil(xMin / xStep) * xStep; gx <= xMax + 1e-6; gx += xStep) {
+        const px = toX(gx);
+        ctx.beginPath();
+        ctx.moveTo(px, axisY);
+        ctx.lineTo(px, axisY + 4);
+        ctx.stroke();
+        ctx.fillText(`${Math.round(gx * 100) / 100}`, px, axisY + 6);
+      }
+
+      ctx.textAlign = 'right';
+      ctx.textBaseline = 'middle';
+      for (let gy = Math.ceil(yMin / yStep) * yStep; gy <= yMax + 1e-6; gy += yStep) {
+        const py = toY(gy);
+        ctx.beginPath();
+        ctx.moveTo(axisX - 4, py);
+        ctx.lineTo(axisX, py);
+        ctx.stroke();
+        ctx.fillText(`${Math.round(gy * 100) / 100}`, axisX - 7, py);
+      }
+
+      // Títulos de ejes
+      ctx.font = '600 11.5px -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif';
+      ctx.fillStyle = '#1e293b';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      ctx.fillText(v === 't' ? 'Tiempo t (s)' : 'Variable independiente x', padL + plotW / 2, h - 3);
+
+      ctx.save();
+      ctx.translate(14, padT + plotH / 2);
+      ctx.rotate(-Math.PI / 2);
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+      ctx.fillText(`Posición f(${v}) (m)`, 0, 0);
+      ctx.restore();
+
+      // Clip al área de graficación
+      ctx.beginPath();
+      ctx.rect(padL, padT, plotW, plotH);
+      ctx.clip();
+
+      // Triángulo sombreado de la secante
+      const p1x = toX(x1), p1y = toY(y1);
+      const p2x = toX(x2), p2y = toY(y2);
+
+      ctx.fillStyle = 'rgba(217, 119, 6, 0.11)';
+      ctx.beginPath();
+      ctx.moveTo(p1x, p1y);
+      ctx.lineTo(p2x, p1y);
+      ctx.lineTo(p2x, p2y);
+      ctx.closePath();
+      ctx.fill();
+
+      // Catetos del triángulo (Δx y Δy)
+      ctx.strokeStyle = '#1d4ed8';
+      ctx.lineWidth = 1.5;
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(p1x, p1y);
+      ctx.lineTo(p2x, p1y);
+      ctx.stroke();
+
+      ctx.strokeStyle = '#d97706';
+      ctx.beginPath();
+      ctx.moveTo(p2x, p1y);
+      ctx.lineTo(p2x, p2y);
+      ctx.stroke();
+      ctx.setLineDash([]);
+
+      // Rastro fantasmal de secantes anteriores
+      state.secantTrail.forEach((tr, idx) => {
+        const alpha = 0.14 + 0.25 * ((idx + 1) / state.secantTrail.length);
+        ctx.strokeStyle = `rgba(217, 119, 6, ${alpha.toFixed(2)})`;
+        ctx.lineWidth = 1.4;
+        const ya = tr.y1 + tr.msec * (xMin - tr.x1);
+        const yb = tr.y1 + tr.msec * (xMax - tr.x1);
+        ctx.beginPath();
+        ctx.moveTo(toX(xMin), toY(ya));
+        ctx.lineTo(toX(xMax), toY(yb));
+        ctx.stroke();
+      });
+
+      // Curva f(x)
+      ctx.strokeStyle = '#162b5c';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      const steps = 220;
+      for (let i = 0; i <= steps; i++) {
+        const xv = xMin + (i / steps) * (xMax - xMin);
+        const yv = fn.f(xv);
+        if (i === 0) ctx.moveTo(toX(xv), toY(yv));
+        else ctx.lineTo(toX(xv), toY(yv));
+      }
+      ctx.stroke();
+
+      // Recta secante actual (extendida)
+      ctx.strokeStyle = '#d97706';
+      ctx.lineWidth = 2.2;
+      const secYa = y1 + msec * (xMin - x1);
+      const secYb = y1 + msec * (xMax - x1);
+      ctx.beginPath();
+      ctx.moveTo(toX(xMin), toY(secYa));
+      ctx.lineTo(toX(xMax), toY(secYb));
+      ctx.stroke();
+
+      // Recta tangente (cuando está activa)
+      if (state.showTangent) {
+        ctx.strokeStyle = '#059669';
+        ctx.lineWidth = 2.5;
+        ctx.setLineDash([7, 4]);
+        const tanYa = y1 + mtan * (xMin - x1);
+        const tanYb = y1 + mtan * (xMax - x1);
+        ctx.beginPath();
+        ctx.moveTo(toX(xMin), toY(tanYa));
+        ctx.lineTo(toX(xMax), toY(tanYb));
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      // Puntos animados durante simulación
+      if (state.animating) {
+        const curX = x1 + state.animProgress * dx;
+        const curYReal = fn.f(curX);
+        const curYSec = y1 + msec * (curX - x1);
+
+        // Línea vertical guía
+        ctx.strokeStyle = 'rgba(100, 116, 139, 0.35)';
+        ctx.lineWidth = 1;
+        ctx.setLineDash([3, 3]);
+        ctx.beginPath();
+        ctx.moveTo(toX(curX), padT);
+        ctx.lineTo(toX(curX), padT + plotH);
+        ctx.stroke();
+        ctx.setLineDash([]);
+
+        // Punto sobre secante
+        ctx.fillStyle = '#ea580c';
+        ctx.strokeStyle = '#fff';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.arc(toX(curX), toY(curYSec), 5.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Punto sobre curva
+        ctx.fillStyle = '#1d4ed8';
+        ctx.beginPath();
+        ctx.arc(toX(curX), toY(curYReal), 6, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // Puntos P1 y P2
+      ctx.fillStyle = '#162b5c';
+      ctx.strokeStyle = '#ffffff';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(p1x, p1y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#d97706';
+      ctx.beginPath();
+      ctx.arc(p2x, p2y, 5.5, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      // Etiquetas P1, P2, Δx y Δy
+      const clampGX = (px, margin = 52) => Math.max(padL + margin, Math.min(padL + plotW - margin, px));
+      const clampGY = (py) => Math.max(padT + 14, Math.min(padT + plotH - 14, py));
+
+      drawPillLabel(ctx, `P₁(${fmtNum(x1, 2)}, ${fmtNum(y1, 1)})`, clampGX(p1x), clampGY(p1y - 20), '#1d4ed8', '#162b5c');
+      drawPillLabel(ctx, `P₂(${fmtNum(x2, 2)}, ${fmtNum(y2, 1)})`, clampGX(p2x), clampGY(p2y - 20), '#d97706', '#b45309');
+
+      if (Math.abs(p2x - p1x) > 58) {
+        drawPillLabel(ctx, `${incP} = ${fmtNum(dx, 2)}`, clampGX((p1x + p2x) / 2, 40), clampGY(p1y + 15), '#1d4ed8', '#162b5c');
+      }
+      if (Math.abs(p2y - p1y) > 36) {
+        const dyX = p2x + 48 < padL + plotW ? p2x + 44 : p2x - 44;
+        drawPillLabel(ctx, `Δy = ${fmtSigned(y2 - y1, 2)}`, clampGX(dyX, 42), clampGY((p1y + p2y) / 2), '#d97706', '#b45309');
+      }
+
+      ctx.restore();
+    }
+
+    // =========================================================================
+    // 9. ANIMACIÓN SINCRONIZADA
+    // =========================================================================
+    function animLoop(ts) {
+      if (!state.animating) return;
+      if (!state.animLastTs) state.animLastTs = ts;
+      const dt = (ts - state.animLastTs) / 1000;
+      state.animLastTs = ts;
+
+      state.animProgress += dt * 0.38;
+      if (state.animProgress >= 1) {
+        state.animProgress = 0;
+      }
+
+      const fn = currentFn();
+      const curX = state.x1 + state.animProgress * state.dx;
+      const curY = fn.f(curX);
+      const msec = (fn.f(state.x1 + state.dx) - fn.f(state.x1)) / state.dx;
+      els.trackStatus.textContent = `Pos: ${fmtNum(curY, 2)} m | m_sec: ${fmtNum(msec, 3)}`;
+
+      drawTrack();
+      drawGraph();
+      requestAnimationFrame(animLoop);
+    }
+
+    function toggleSimulation() {
+      state.animating = !state.animating;
+      if (state.animating) {
+        state.animProgress = 0;
+        state.animLastTs = 0;
+        els.btnSim.textContent = '⏸ Pausar';
+        requestAnimationFrame(animLoop);
+      } else {
+        els.btnSim.textContent = '▶ Simular';
+        updateAll();
+      }
+    }
+
+    function setActiveTab(tab) {
+      state.activeTab = tab;
+      els.tabBtnTable.classList.toggle('active', tab === 'table');
+      els.tabBtnLimit.classList.toggle('active', tab === 'limit');
+      els.tabPanelTable.classList.toggle('active', tab === 'table');
+      els.tabPanelLimit.classList.toggle('active', tab === 'limit');
+    }
+
+    function clearTrailAndHistory() {
+      state.secantTrail = [];
+      state.historyRows = [];
+    }
+
+    // =========================================================================
+    // 10. EVENTOS DE INTERACCIÓN
+    // =========================================================================
+    els.fnSelect.addEventListener('change', (e) => {
+      state.fnIndex = parseInt(e.target.value, 10);
+      clearTrailAndHistory();
+      updateAll();
+    });
+
+    els.btnVarX.addEventListener('click', () => {
+      state.varName = 'x';
+      els.btnVarX.classList.add('active');
+      els.btnVarT.classList.remove('active');
+      populateFnSelect();
+      updateAll();
+    });
+
+    els.btnVarT.addEventListener('click', () => {
+      state.varName = 't';
+      els.btnVarT.classList.add('active');
+      els.btnVarX.classList.remove('active');
+      populateFnSelect();
+      updateAll();
+    });
+
+    els.btnIncDelta.addEventListener('click', () => {
+      state.incMode = 'delta';
+      els.btnIncDelta.classList.add('active');
+      els.btnIncH.classList.remove('active');
+      updateAll();
+    });
+
+    els.btnIncH.addEventListener('click', () => {
+      state.incMode = 'h';
+      els.btnIncH.classList.add('active');
+      els.btnIncDelta.classList.remove('active');
+      updateAll();
+    });
+
+    els.sliderX1.addEventListener('input', (e) => {
+      state.x1 = parseFloat(e.target.value);
+      clearTrailAndHistory();
+      updateAll();
+    });
+
+    els.sliderDx.addEventListener('input', (e) => {
+      state.dx = Math.max(0.001, parseFloat(e.target.value));
+      updateAll();
+    });
+
+    els.btnSim.addEventListener('click', toggleSimulation);
+
+    els.btnStep.addEventListener('click', () => {
+      const fn = currentFn();
+      const x1 = state.x1;
+      const x2 = x1 + state.dx;
+      const y1 = fn.f(x1);
+      const y2 = fn.f(x2);
+      const dy = y2 - y1;
+      const msec = dy / state.dx;
+
+      state.secantTrail.push({ x1, x2, y1, y2, msec });
+      if (state.secantTrail.length > 24) state.secantTrail.shift();
+
+      state.historyRows.push({
+        step: state.historyRows.length + 1,
+        x2,
+        dx: state.dx,
+        dy,
+        msec
+      });
+
+      state.dx = Math.max(0.0005, state.dx * 0.75);
+      els.sliderDx.value = Math.max(0.001, state.dx).toFixed(3);
+      setActiveTab('table');
+      updateAll();
+
+      // Scroll automático al final de la tabla
+      els.tabPanelTable.scrollTop = els.tabPanelTable.scrollHeight;
+    });
+
+    els.btnTangent.addEventListener('click', () => {
+      state.showTangent = !state.showTangent;
+      els.btnTangent.classList.toggle('active', state.showTangent);
+      els.btnTangent.textContent = state.showTangent ? '✓ Tangente y Límite' : 'Ver Tangente y Límite';
+      if (state.showTangent) {
+        setActiveTab('limit');
+      }
+      updateAll();
+    });
+
+    els.btnReset.addEventListener('click', () => {
+      state.animating = false;
+      els.btnSim.textContent = '▶ Simular';
+      state.x1 = 1.0;
+      state.dx = 3.0;
+      state.showTangent = false;
+      els.btnTangent.classList.remove('active');
+      els.btnTangent.textContent = 'Ver Tangente y Límite';
+      els.sliderX1.value = 1.0;
+      els.sliderDx.value = 3.0;
+      clearTrailAndHistory();
+      setActiveTab('table');
+      updateAll();
+    });
+
+    els.tabBtnTable.addEventListener('click', () => setActiveTab('table'));
+    els.tabBtnLimit.addEventListener('click', () => setActiveTab('limit'));
+
+    window.addEventListener('resize', () => {
+      drawTrack();
+      drawGraph();
+    });
+
+    // Inicialización
+    populateFnSelect();
+    updateAll();
+  </script>
+</body>
+</html>

@@ -19,7 +19,9 @@ Genera el QR de la sala desde la vista docente publicada para que los celulares 
 
 - [Math Duel](apps/math-duel/README.md) — Piloto docente y estudiante
 - [Laboratorio de límites](apps/limites/README.md) — Simulador
+- [Cuaderno interactivo de funciones](apps/cuaderno-funciones/README.md) — Funciones, estatura, logaritmos y límites con accesos directos
 - [Recta tangente](apps/recta-tangente/README.md) — Simulador
+- [De la secante a la tangente](apps/derivada-newton/README.md) — Simulador de derivada y movimiento
 - [Trigonometría](apps/trigonometria/README.md) — Simulador
 - [Continuidad](apps/continuidad/README.md) — Simulador
 - [Regresión lineal](apps/regresion/README.md) — Simulador

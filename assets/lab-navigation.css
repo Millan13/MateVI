@@ -1,0 +1,16 @@
+.matevi-return {
+  display: inline-flex;
+  min-height: 44px;
+  align-items: center;
+  padding: .4rem .65rem;
+  border: 2px solid #0e203a;
+  border-radius: 8px;
+  background: #d9ebff;
+  color: #0e203a;
+  font: 700 .82rem/1.3 system-ui, sans-serif;
+  text-decoration: none;
+}
+.matevi-return:hover { background: #95eabb; }
+.matevi-return:focus-visible { outline: 2px solid #77b6ff; outline-offset: 3px; }
+#book-top .crumbs { flex-wrap: wrap; }
+#book-top .matevi-return { margin-inline-end: auto; }
