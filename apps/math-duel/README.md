@@ -14,6 +14,8 @@ La tarjeta del duelo destaca al ganador con **+1** y reconoce el segundo acierto
 
 El QR abre la vista de estudiante y muestra los lugares disponibles. La primera selección confirmada ocupa el lugar. Durante la sala de espera el docente puede usar **Liberar acceso** si alguien seleccionó otro nombre, y el alumno puede volver a escogerlo. La lista y las nuevas entradas por QR se cierran al generar los duelos. Los enlaces individuales quedan disponibles en el panel docente como alternativa.
 
+La creación y el acceso de sala se reintentan una vez si se interrumpe la conexión. Si sigue sin confirmarse la creación, vuelve a pulsar **Crear torneo** en la misma pestaña y con los mismos datos. El servidor recupera el torneo de ese intento si ya lo había creado. Cuando el QR no se puede dibujar, el botón **Copiar enlace de la sala** permite compartir el mismo acceso.
+
 La aplicación retira las credenciales de la barra de direcciones y guarda la sesión en la pestaña. El alumno conserva su lugar al recargar esa pestaña. Cerrar sesión elimina la copia local. Como elegir un nombre en el QR no verifica la identidad, el docente confirma la asistencia antes de iniciar.
 
 ## Bancos de ejercicios

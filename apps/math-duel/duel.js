@@ -1,5 +1,5 @@
 import { integerPattern, readBank } from "./bank.js";
-import { rpc } from "./rpc.js?v=20261209-qr";
+import { isConnectionError, rpc, rpcWithRetry } from "./rpc.js?v=conexion-1";
 
 const $ = (id) => document.getElementById(id);
 const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -7,12 +7,6 @@ const storageKey = "matevi.math-duel.session";
 const sharedStorageKey = "matevi.math-duel.room-entry";
 const phases = { lobby: "Sala de espera", ready: "Preparación", running: "Ronda en curso",
   results: "Resultados de la ronda", finished: "Torneo finalizado" };
-const creationRpc = {
-  algebra: "md_create_algebra_calculus",
-  curriculum: "md_create_curriculum",
-  practice: "md_create_demo",
-  custom: "md_create_secure",
-};
 const score = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 const awardScore = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 });
 let session;
@@ -25,6 +19,7 @@ let clockOffset = 0;
 let sharedEntry;
 let sharedBusy = false;
 let sharedURL;
+let creationAttempt;
 const rendered = new Map();
 const previousStandings = new Map();
 
@@ -96,7 +91,8 @@ function setEntryView(view) {
 }
 
 function roomRequest(credentials, action, parameters = {}) {
-  return rpc("md_room", {
+  const call = action === "invite" ? rpcWithRetry : rpc;
+  return call("md_room", {
     p_game: credentials.game,
     p_token: credentials.token ?? credentials.code,
     p_action: action,
@@ -108,24 +104,32 @@ async function showRoomInvite() {
   const current = session;
   const control = $("show-room-invite");
   control.disabled = true;
-  notice();
+  notice("Preparando el acceso a la sala…");
   try {
-    const [{ code }, { default: qrCode }] = await Promise.all([
-      roomRequest(current, "invite"),
-      import("./vendor/qrcode-2.0.4.mjs"),
-    ]);
+    const { code } = await roomRequest(current, "invite");
     if (current !== session || state?.phase !== "lobby") return;
     sharedURL = inviteURL("student", { sala: code });
-    const qr = qrCode(0, "M");
-    qr.addData(sharedURL);
-    qr.make();
-    $("room-qr").src = qr.createDataURL(7);
     $("open-student-view").href = sharedURL;
     $("local-invite-note").hidden = !["localhost", "127.0.0.1", "[::1]"].includes(location.hostname);
     $("room-invite").hidden = false;
-    control.hidden = true;
+
+    try {
+      const { default: qrCode } = await import("./vendor/qrcode-2.0.4.mjs");
+      if (current !== session || state?.phase !== "lobby") return;
+      const qr = qrCode(0, "M");
+      qr.addData(sharedURL);
+      qr.make();
+      $("room-qr").src = qr.createDataURL(7);
+      $("room-qr").hidden = false;
+      control.hidden = true;
+      notice();
+    } catch {
+      if (current === session) notice("El enlace de la sala está listo. Puedes copiarlo o volver a intentar mostrar el QR.");
+    }
   } catch (error) {
-    if (current === session) notice(error.message);
+    if (current === session) notice(isConnectionError(error)
+      ? "La conexión tardó demasiado. Vuelve a pulsar «Mostrar QR de la sala»."
+      : error.message);
   } finally {
     control.disabled = false;
   }
@@ -286,6 +290,7 @@ function closeRoom() {
   $("room-invite").hidden = true;
   $("show-room-invite").hidden = false;
   $("room-qr").removeAttribute("src");
+  $("room-qr").hidden = true;
   $("open-student-view").removeAttribute("href");
   rendered.clear();
   previousStandings.clear();
@@ -671,10 +676,12 @@ syncBankSource();
 $("create-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
-  const fields = new FormData(form);
   const submit = form.querySelector("button");
+  if (submit.disabled) return;
+  const fields = new FormData(form);
   submit.disabled = true;
-  notice();
+  $("create-label").textContent = "Creando torneo…";
+  notice("Creando el torneo. La primera conexión puede tardar unos segundos.");
   try {
     const title = fields.get("title").trim();
     const names = fields.get("players").split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
@@ -684,16 +691,26 @@ $("create-form").addEventListener("submit", async (event) => {
     }
     if (!uuidPattern.test(setup)) throw new Error("Revisa el formato de la clave docente.");
     const source = fields.get("bankSource");
-    const parameters = { p_setup: setup, p_title: title, p_names: names };
+    const parameters = { p_setup: setup.toLowerCase(), p_title: title, p_names: names, p_source: source };
     if (source === "custom") parameters.p_bank = readBank(await fields.get("bank").text(), names.length);
-    const game = await rpc(creationRpc[source], parameters);
+    const signature = JSON.stringify(parameters);
+    if (creationAttempt?.signature !== signature) {
+      creationAttempt = { signature, request: crypto.randomUUID() };
+    }
+    const game = await rpcWithRetry("md_create_tournament", { ...parameters, p_request: creationAttempt.request });
+    creationAttempt = undefined;
     form.reset();
     syncBankSource();
     openRoom({ game: game.id, token: game.admin, view: "teacher" });
   } catch (error) {
-    notice(error instanceof SyntaxError ? "El banco de ejercicios no es JSON válido." : error.message);
+    if (isConnectionError(error)) {
+      notice("La conexión tardó demasiado. Vuelve a pulsar «Crear torneo» con los mismos datos para recuperar el intento.");
+    } else {
+      notice(error instanceof SyntaxError ? "El banco de ejercicios no es JSON válido." : error.message);
+    }
   } finally {
     submit.disabled = false;
+    $("create-label").textContent = "Crear torneo";
   }
 });
 
