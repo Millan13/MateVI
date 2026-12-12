@@ -10,6 +10,7 @@ Piloto de duelos matemáticos todos contra todos. Practica la resolución con pa
 4. Copia y guarda en privado el enlace docente. Pulsa **Mostrar QR de la sala** y compártelo con el grupo. Los estudiantes escanean el mismo QR, seleccionan su nombre y entran a la sala de espera sin PIN. Para la prueba local, usa **Abrir vista de estudiante** en ventanas o perfiles separados. El QR para celulares debe apuntar a una dirección accesible para el grupo.
 5. Genera los duelos. Cada participante pulsa **Estoy listo** y el docente inicia la ronda cuando todos estén listos y conectados.
 6. Al terminar la ronda se muestran la solución, los puntos, el resultado del duelo y la clasificación. El docente avanza a la siguiente ronda o finaliza el torneo.
+7. Al pulsar **Finalizar torneo**, la vista docente muestra **Análisis del torneo**. Guarda el enlace docente para volver al reporte del mismo juego.
 
 El máximo de rondas es n−1 con un número par de participantes y n con un número impar. Si el docente marca ausencias, el calendario usa el menor número entre las rondas previstas y el máximo que permiten los presentes. Al elegir menos rondas se juega el principio del calendario, con rivales distintos en cada ronda.
 
@@ -22,6 +23,16 @@ El QR abre la vista de estudiante y muestra los lugares disponibles. La primera 
 La creación y el acceso de sala se reintentan una vez si se interrumpe la conexión. Si sigue sin confirmarse la creación, vuelve a pulsar **Crear torneo** en la misma pestaña y con los mismos datos. El servidor recupera el torneo de ese intento si ya lo había creado. Cuando el QR no se puede dibujar, el botón **Copiar enlace de la sala** permite compartir el mismo acceso.
 
 La aplicación retira las credenciales de la barra de direcciones y guarda la sesión en la pestaña. El alumno conserva su lugar al recargar esa pestaña. Cerrar sesión elimina la copia local. Como elegir un nombre en el QR no verifica la identidad, el docente confirma la asistencia antes de iniciar.
+
+## Análisis del torneo
+
+El resumen muestra precisión, participación, errores, oportunidades sin respuesta y la mediana de tiempo cuando hay tiempos registrados. **Desempeño por tema** ordena los temas por precisión y permite abrir el desglose por tipo de ejercicio. Si hay datos para comparar grados o niveles de dificultad, el reporte muestra también esas comparaciones.
+
+En **Resultados por alumno** se puede filtrar por tema. En **Resultados por ronda** se puede abrir el reactivo, consultar la solución y ver hasta tres respuestas incorrectas frecuentes. Para opciones múltiples, el recuento agrupa las opciones del banco que se eligieron. Cada acierto cuenta una vez en el análisis académico. La clasificación conserva las reglas de puntos del duelo.
+
+La precisión divide los aciertos entre las respuestas enviadas. La participación divide las respuestas entre las oportunidades del calendario, incluidos los retos individuales. Solo se contabilizan alumnos programados y rondas jugadas. El reporte usa los temas guardados con los reactivos y agrupa como **Sin tema registrado** los ejercicios que carecen de ese dato. Un guion indica que no hay evidencia para calcular la métrica.
+
+La mediana mide desde el inicio de la ronda hasta la recepción del intento. El reporte muestra cuántas respuestas tienen tiempo registrado. Los torneos anteriores conservan el análisis de aciertos y participación, y ofrecen tiempos únicamente en rondas con un inicio guardado.
 
 ## Bancos de ejercicios
 
@@ -67,13 +78,15 @@ La consulta muestra el banco asignado al crear el torneo. Si las ausencias reduc
 
 El frontend estático usa `duel.js` para el flujo de la sala, `topics.js` para el catálogo por grado, `bank.js` para validar los archivos JSON y `rpc.js` para consultar las RPC con la clave publicable de Supabase. KaTeX renderiza las expresiones y deja visible el LaTeX si la biblioteca no carga. La interfaz consulta el estado cada dos segundos y usa las marcas de tiempo de Supabase para mostrar la cuenta regresiva y el cronómetro. El servidor valida y puntúa cada entrega.
 
-El esquema `math_duel` del proyecto `intercambio-navideno` almacena torneos y bancos (`games`), participantes, credenciales y actividad reciente (`players`), duelos por ronda (`matches`), intentos (`answers`) y claves docentes (`setup_secret`). `answers` registra respuesta, acierto, hora de recepción y puntos, con una clave primaria por torneo, ronda y participante. Los tiempos pueden calcularse con el inicio de la ronda. El piloto solo guarda el inicio de la ronda actual en `games`, por lo que el tiempo histórico de cada ejercicio requiere persistir las marcas de cada ronda.
+El esquema `math_duel` del proyecto `intercambio-navideno` almacena torneos y bancos (`games`), participantes, credenciales y actividad reciente (`players`), duelos por ronda (`matches`), intentos (`answers`) y claves docentes (`setup_secret`). `answers` registra respuesta, acierto, hora de recepción y puntos, con una clave primaria por torneo, ronda y participante. `round_starts` conserva el inicio de cada ronda para calcular los tiempos.
 
 Las [definiciones SQL recuperadas](../../docs/math-duel-rpc.sql) documentan las RPC originales. `md_create_algebra_calculus`, `md_create_curriculum` y `md_create_demo` generan los bancos de álgebra y cálculo, temas variados y práctica rápida, respectivamente. Las tres llaman a `md_create_secure`, que verifica la clave docente y delega en `md_create`. `md_action` autentica con token del torneo y sirve el estado, la asistencia, la preparación, la cuenta regresiva, los intentos y el avance de ronda. El servidor serializa las operaciones por torneo con un bloqueo de fila. Según el acierto y el orden de recepción del servidor asigna 1.00, 0.50 o 0.00 puntos.
 
 `md_create_tournament` comprueba la clave docente, valida el límite de rondas y arma el banco escolar mediante `math_duel.build_topic_bank` antes de crear el torneo. Guarda el límite opcional en `games.planned_rounds`. `md_action` calcula las rondas efectivas al generar los duelos con los presentes. El generador y las soluciones quedan en el esquema privado. El torneo conserva el grado, tema, familia, dificultad y tiempo de cada reactivo.
 
 `md_room` crea el código de sala con credencial docente, lista los lugares disponibles con el código compartido y entrega una credencial individual al ocupar un lugar. La reserva y la liberación usan el mismo bloqueo de torneo que `md_action`. Un identificador de solicitud permite recuperar una reserva tras perder la respuesta de red. La biblioteca `qrcode-generator` 2.0.4 (MIT) dibuja el QR en el navegador.
+
+`md_tournament_report` verifica la credencial docente del torneo y su estado finalizado antes de devolver los datos del reporte. La función cruza duelos, reactivos, intentos y tiempos registrados. El navegador calcula y presenta los indicadores en `report.js`, con porcentajes y tiempos a dos decimales. [Migración del reporte docente](../../supabase/migrations/20261212195757_math_duel_tournament_report.sql).
 
 ## Pruebas y pasos para el piloto en clase
 
@@ -86,5 +99,6 @@ Las [definiciones SQL recuperadas](../../docs/math-duel-rpc.sql) documentan las 
 - Para Álgebra y cálculo básico se verificaron las 656 variantes, los bancos para 2, 5, 21 y 60 participantes y un torneo completo de cinco con los dos tipos de respuesta. Los datos ficticios se revirtieron. [Migración de Álgebra y cálculo básico](../../supabase/migrations/20261210053519_math_duel_algebra_calculus_bank.sql).
 - Para el banco escolar se verificaron en Supabase los 23 temas por separado para 60 inscritos, un banco combinado con los 23 temas y el límite de 120 segundos. Se completó un torneo ficticio de tres participantes con QR y reactivos de distintos grados. La prueba comprobó que la solución se revela al cerrar la ronda y revirtió los datos. En Chrome se verificaron desde el portal el selector global y por grado, la deselección, el uso de un JSON y la presentación de ambas figuras en un celular simulado.
 - Se verificaron en Supabase la carga de los cinco grupos con clave docente, el máximo para cantidades pares e impares, el ajuste por ausencias y la finalización de un torneo ficticio limitado a dos rondas. Se revirtieron los torneos de prueba. En Chrome se verificaron la carga del grupo, el cambio y restablecimiento de rondas, y la carga de un banco JSON corto.
+- Para el reporte final se verificaron la restricción al docente y al torneo finalizado, el recuento de aciertos con 1.00 y 0.50 puntos, los errores, las faltas de respuesta y el tratamiento de rondas sin tiempo registrado. Se verificó un calendario de 60 alumnos y 59 rondas. En Chrome se probaron desde el portal los indicadores, el filtro por tema, el detalle de los reactivos y el acceso desde el enlace del mismo torneo.
 - Antes de usar estudiantes reales, endurecer las RPC con una migración versionada. Validar el banco también en el servidor, limitar el estado que recibe cada rol y publicar los puntos únicamente al cerrar la ronda. Hoy el estado devuelve los nombres y los puntos acumulados a todo participante autenticado, incluso durante la ronda. Incluir el identificador de ronda en los envíos para distinguir una solicitud demorada y devolver un error explícito al ejecutar una acción en una fase o con un rol incorrecto.
-- Después, incorporar el proyector con credencial de solo lectura, Realtime y Presence, tiempos y resultados históricos, métricas y exportación CSV. Validar la reconexión, el vencimiento, los envíos concurrentes y una prueba de aula con unos 25 dispositivos.
+- Después, incorporar el proyector con credencial de solo lectura, Realtime y Presence, una vista para comparar torneos y exportación CSV. Validar la reconexión, el vencimiento, los envíos concurrentes y una prueba de aula con unos 25 dispositivos.

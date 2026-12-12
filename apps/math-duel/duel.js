@@ -1,6 +1,7 @@
 import { integerPattern, readBank } from "./bank.js?v=rondas-1";
 import { isConnectionError, rpc, rpcWithRetry } from "./rpc.js?v=conexion-1";
 import { schoolTopics } from "./topics.js";
+import { renderTournamentReport } from "./report.js?v=analisis-1";
 
 const $ = (id) => document.getElementById(id);
 const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -21,6 +22,7 @@ let sharedEntry;
 let sharedBusy = false;
 let sharedURL;
 let creationAttempt;
+let reportSession;
 const rendered = new Map();
 const previousStandings = new Map();
 
@@ -250,6 +252,7 @@ async function requestAction(action = "state", value = null) {
     state = data;
     updateConnection(true);
     render();
+    if (action === "next" && data.admin && data.phase === "finished") $("report-title").focus();
   } catch (error) {
     if (current !== session) return;
     if (["Acceso inválido", "Torneo inexistente"].includes(error.message)) {
@@ -282,6 +285,11 @@ function closeRoom() {
   sharedEntry = undefined;
   sharedBusy = false;
   sharedURL = undefined;
+  reportSession = undefined;
+  $("report-panel").hidden = true;
+  $("report-links").hidden = true;
+  $("report-body").replaceChildren();
+  $("report-description").textContent = "";
   $("shared-entry").hidden = true;
   $("seat-form").hidden = true;
   $("reload-seat-list").hidden = false;
@@ -569,6 +577,27 @@ function renderStandings(data, players) {
     }));
 }
 
+async function loadTournamentReport(current) {
+  const body = $("report-body");
+  const status = element("p", "Cargando el análisis…");
+  status.className = "report-status";
+  status.setAttribute("role", "status");
+  body.replaceChildren(status);
+  try {
+    const data = await rpcWithRetry("md_tournament_report", { p_game: current.game, p_token: current.token });
+    if (session !== current) return;
+    const rounds = data.rounds.length === 1 ? "1 ronda" : `${data.rounds.length} rondas`;
+    const players = data.players.length === 1 ? "1 participante" : `${data.players.length} participantes`;
+    $("report-description").textContent = `${rounds} · ${players}`;
+    body.replaceChildren(...renderTournamentReport(data, renderQuestion, math));
+    $("report-links").hidden = !data.rounds.length;
+  } catch (error) {
+    if (session !== current) return;
+    status.textContent = isConnectionError(error) ? "La conexión tardó demasiado al cargar el análisis." : error.message;
+    body.append(button("Volver a cargar el análisis", () => loadTournamentReport(current), false, "secondary"));
+  }
+}
+
 function render() {
   const data = state;
   const players = new Map(data.players.map((player) => [player.id, player]));
@@ -577,6 +606,12 @@ function render() {
   const rival = match && players.get(match.a === data.me ? match.b : match.a);
   const results = data.phase === "results";
   const active = data.players.filter((player) => !player.absent);
+  const showReport = data.admin && data.phase === "finished";
+  $("report-panel").hidden = !showReport;
+  if (showReport && reportSession !== session) {
+    reportSession = session;
+    loadTournamentReport(session);
+  }
   const canStart = active.length > 1 && active.every((player) => player.ready && player.online);
   const canAnswer = data.phase === "running" && Boolean(match) && !me?.absent;
   $("room-title").textContent = data.title;
@@ -598,7 +633,7 @@ function render() {
   }
   if (data.phase === "running") message = data.question ? "Resuelve el ejercicio." : "La ronda está por comenzar.";
   if (data.phase === "results") message = "La ronda terminó.";
-  if (data.phase === "finished") message = "Consulta la clasificación final.";
+  if (data.phase === "finished") message = data.admin ? "El torneo terminó." : "Consulta la clasificación final.";
   if (me?.absent) message = "Estás registrado como ausente.";
   else if (match && data.phase !== "finished") {
     message = `${rival ? `Duelo contra ${rival.name}` : "Reto individual"}. ${message}`;
