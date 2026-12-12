@@ -34,6 +34,14 @@ La precisión divide los aciertos entre las respuestas enviadas. La participaci�
 
 La mediana mide desde el inicio de la ronda hasta la recepción del intento. El reporte muestra cuántas respuestas tienen tiempo registrado. Los torneos anteriores conservan el análisis de aciertos y participación, y ofrecen tiempos únicamente en rondas con un inicio guardado.
 
+## Historial y avance por tema
+
+En la portada de Math Duel, abre **Resultados** e ingresa la clave docente. Desde **Torneos finalizados** puedes abrir cada reporte con **Ver análisis**. El historial muestra los torneos asociados a la clave, incluidos los anteriores incorporados cuando el proyecto tenía una sola clave docente.
+
+En **Avance por tema** puedes elegir un tema y, si está registrado en el banco, un subtema. Cada barra corresponde a un torneo. La precisión acumulada divide los aciertos totales entre las respuestas totales, y el cambio en puntos porcentuales compara el primer y último torneo con fecha y respuestas. Las rondas sin intentos conservan su recuento de oportunidades y aparecen con la precisión vacía.
+
+El filtro **Grupo** aplica al avance y al historial. Math Duel guarda el grupo cuando el torneo se crea a partir de una lista precargada. Las partidas anteriores y las listas manuales se encuentran en **Sin grupo asignado**. La fecha de los torneos anteriores con actividad registrada corresponde a la última evidencia disponible del juego.
+
 ## Bancos de ejercicios
 
 **Elegir temas por grado** ofrece 5,616 variantes en 78 familias, repartidas en los 23 temas del [catálogo escolar](./topics.js). Combina respuesta entera y opción múltiple, con cuadros para áreas sombreadas y gráficas para la clasificación de funciones. Los ejercicios tienen entre 45 y 120 segundos. Cada bloque completo de cinco rondas incluye un reto si alguno de los temas programados en ese bloque tiene reactivos de reto.
@@ -88,6 +96,8 @@ Las [definiciones SQL recuperadas](../../docs/math-duel-rpc.sql) documentan las 
 
 `md_tournament_report` verifica la credencial docente del torneo y su estado finalizado antes de devolver los datos del reporte. La función cruza duelos, reactivos, intentos y tiempos registrados. El navegador calcula y presenta los indicadores en `report.js`, con porcentajes y tiempos a dos decimales. [Migración del reporte docente](../../supabase/migrations/20261212195757_math_duel_tournament_report.sql).
 
+`md_results_history` devuelve agregados por torneo, tema y subtema desde el calendario de los juegos finalizados que pertenecen al docente. `md_results_game` abre el reporte individual con la misma clave docente. La migración vincula cada torneo nuevo a un identificador interno de docente y registra la fecha de cierre. La clave permanece en memoria mientras la vista de resultados está abierta. [Migración del historial](../../supabase/migrations/20261212205108_math_duel_results_history.sql).
+
 ## Pruebas y pasos para el piloto en clase
 
 - Se inspeccionaron las definiciones, los permisos y las restricciones del esquema remoto. Las cinco tablas tienen RLS habilitado, y los roles `anon` y `authenticated` carecen de permiso de uso del esquema. `md_action` y `md_create_secure` usan `SECURITY DEFINER` con `search_path` vacío y comprobación de token. Las RPC de bancos integrados usan los permisos de quien llama y delegan la autorización en `md_create_secure`. `md_create` solo es ejecutable por el propietario y `service_role`.
@@ -100,5 +110,6 @@ Las [definiciones SQL recuperadas](../../docs/math-duel-rpc.sql) documentan las 
 - Para el banco escolar se verificaron en Supabase los 23 temas por separado para 60 inscritos, un banco combinado con los 23 temas y el límite de 120 segundos. Se completó un torneo ficticio de tres participantes con QR y reactivos de distintos grados. La prueba comprobó que la solución se revela al cerrar la ronda y revirtió los datos. En Chrome se verificaron desde el portal el selector global y por grado, la deselección, el uso de un JSON y la presentación de ambas figuras en un celular simulado.
 - Se verificaron en Supabase la carga de los cinco grupos con clave docente, el máximo para cantidades pares e impares, el ajuste por ausencias y la finalización de un torneo ficticio limitado a dos rondas. Se revirtieron los torneos de prueba. En Chrome se verificaron la carga del grupo, el cambio y restablecimiento de rondas, y la carga de un banco JSON corto.
 - Para el reporte final se verificaron la restricción al docente y al torneo finalizado, el recuento de aciertos con 1.00 y 0.50 puntos, los errores, las faltas de respuesta y el tratamiento de rondas sin tiempo registrado. Se verificó un calendario de 60 alumnos y 59 rondas. En Chrome se probaron desde el portal los indicadores, el filtro por tema, el detalle de los reactivos y el acceso desde el enlace del mismo torneo.
+- Para el historial se verificaron en Supabase el aislamiento entre claves docentes, la recuperación de torneos finalizados anteriores y los recuentos por subtema y oportunidad. En Chrome se probaron desde el portal los filtros por grupo y subtema, el cálculo del cambio entre torneos, el acceso a un reporte individual y el cierre de la vista docente.
 - Antes de usar estudiantes reales, endurecer las RPC con una migración versionada. Validar el banco también en el servidor, limitar el estado que recibe cada rol y publicar los puntos únicamente al cerrar la ronda. Hoy el estado devuelve los nombres y los puntos acumulados a todo participante autenticado, incluso durante la ronda. Incluir el identificador de ronda en los envíos para distinguir una solicitud demorada y devolver un error explícito al ejecutar una acción en una fase o con un rol incorrecto.
-- Después, incorporar el proyector con credencial de solo lectura, Realtime y Presence, una vista para comparar torneos y exportación CSV. Validar la reconexión, el vencimiento, los envíos concurrentes y una prueba de aula con unos 25 dispositivos.
+- Después, incorporar el proyector con credencial de solo lectura, Realtime y Presence y exportación CSV. Validar la reconexión, el vencimiento, los envíos concurrentes y una prueba de aula con unos 25 dispositivos.

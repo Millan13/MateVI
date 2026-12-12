@@ -12,10 +12,10 @@ const topicLabels = new Map([
 ]);
 const difficultyLabels = { base: "Base", reto: "Reto", basica: "Básica", media: "Media", alta: "Alta" };
 const accentedWords = new Map([
-  ["composicion", "composición"], ["critico", "crítico"], ["criticos", "críticos"],
+  ["composicion", "composición"], ["comun", "común"], ["critico", "crítico"], ["criticos", "críticos"],
   ["ecuacion", "ecuación"], ["evaluacion", "evaluación"],
   ["extraccion", "extracción"], ["factorizacion", "factorización"], ["grafica", "gráfica"],
-  ["igualacion", "igualación"], ["limite", "límite"], ["limites", "límites"],
+  ["igualacion", "igualación"], ["limite", "límite"], ["limites", "límites"], ["monico", "mónico"],
   ["multiplicacion", "multiplicación"], ["notacion", "notación"], ["numerica", "numérica"],
   ["racionalizacion", "racionalización"], ["raiz", "raíz"], ["rectangulo", "rectángulo"],
   ["division", "división"], ["cubica", "cúbica"], ["cubico", "cúbico"],
@@ -33,9 +33,14 @@ function readable(key) {
   return text.charAt(0).toLocaleUpperCase("es-MX") + text.slice(1);
 }
 
-function topicLabel(key) {
+export function topicLabel(key) {
   const topic = key?.trim();
   return topic ? topicLabels.get(topic) ?? readable(topic) : "Sin tema registrado";
+}
+
+export function subtopicLabel(key) {
+  if (key === "epsilon_delta") return "Épsilon–delta";
+  return key ? readable(key) : "Sin subtema registrado";
 }
 
 function difficultyLabel(key) {
@@ -193,7 +198,7 @@ function topicSection(topics) {
     if (stats.timed) {
       item.append(node("p", "report-note", `Mediana de ${formatTime(stats)} en ${quantity(stats.timed, "respuesta", "respuestas")}`));
     }
-    const families = groupRounds(rounds, "subtopic", (key) => key ? readable(key) : "Sin tipo registrado");
+    const families = groupRounds(rounds, "subtopic", subtopicLabel);
     if (families.some(({ key }) => key)) {
       const details = node("details", "report-families");
       const rows = node("ul", "report-small-list");
@@ -297,7 +302,7 @@ function roundSection(rounds, renderQuestion, math) {
     details.addEventListener("toggle", () => {
       if (!details.open || details.dataset.loaded) return;
       details.dataset.loaded = "true";
-      const context = [round.subtopic && readable(round.subtopic), round.difficulty && difficultyLabel(round.difficulty),
+      const context = [round.subtopic && subtopicLabel(round.subtopic), round.difficulty && difficultyLabel(round.difficulty),
         round.seconds && `${round.seconds} s disponibles`].filter(Boolean);
       if (context.length) details.append(node("p", "report-note", context.join(" · ")));
       if (round.question?.prompt) details.append(...renderQuestion(round.question, false, false));
