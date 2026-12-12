@@ -60,6 +60,24 @@ Ejemplo mínimo con dos formatos y ejercicios ficticios
 
 Escribe enunciados y opciones en LaTeX sin delimitadores. Para una opción de texto puedes usar `\text{...}`. En el formato `choice`, `answer` coincide exactamente con una opción. En `integer`, se aceptan hasta 12 dígitos con signo opcional, incluido cero. El banco también admite `subject`, `topic`, `subtopic`, `difficulty` y `skills` como metadatos visibles durante la ronda. Guarda los bancos reales fuera del repositorio y de cualquier sitio público.
 
+### Consultar el banco como docente
+
+El repositorio contiene las plantillas de [Álgebra y cálculo básico](../../supabase/migrations/20261210053519_math_duel_algebra_calculus_bank.sql), [Banco MateVI](../../supabase/migrations/20261208124843_math_duel_curriculum_bank.sql) y [Práctica rápida](../../supabase/migrations/20261208124440_math_duel_practice_bank.sql). Supabase elige los reactivos al crear el torneo y guarda esa selección en `math_duel.games.bank`.
+
+Para ver el banco asignado, abre el [Editor SQL de Supabase](https://supabase.com/dashboard/project/rmmcfmrbiswajpusrdno/sql/new), sustituye el nombre en la consulta y pulsa **Run**. Los enunciados y las opciones aparecen en LaTeX.
+
+```sql
+SELECT g.id AS torneo, q.pos AS ronda, q.item->>'topic' AS tema,
+       q.item->>'prompt' AS reactivo, q.item->'options' AS opciones,
+       q.item->>'answer' AS respuesta
+FROM math_duel.games AS g
+CROSS JOIN LATERAL jsonb_array_elements(g.bank) WITH ORDINALITY AS q(item, pos)
+WHERE g.title = 'Nombre exacto del torneo'
+ORDER BY g.id, q.pos;
+```
+
+La consulta muestra el banco asignado al crear el torneo. Si las ausencias reducen el calendario, pueden quedar reactivos al final que no se jugaron.
+
 ## Arquitectura y backend
 
 El frontend estático usa `duel.js` para el flujo de la sala, `bank.js` para validar el banco y `rpc.js` para consultar las RPC con la clave publicable de Supabase. KaTeX renderiza las expresiones y deja visible el LaTeX si la biblioteca no carga. La interfaz consulta el estado cada dos segundos y usa las marcas de tiempo de Supabase para mostrar la cuenta regresiva y el cronómetro. El servidor valida y puntúa cada entrega.
