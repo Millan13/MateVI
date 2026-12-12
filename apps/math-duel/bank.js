@@ -1,8 +1,7 @@
 export const integerPattern = /^[+-]?[0-9]{1,12}$/;
 
-export function readBank(json, count) {
+export function readBank(json, rounds) {
   const bank = JSON.parse(json);
-  const rounds = count % 2 === 0 ? count - 1 : count;
   if (!Array.isArray(bank) || bank.length < rounds) {
     throw new Error(`El banco debe tener al menos ${rounds} ejercicios.`);
   }

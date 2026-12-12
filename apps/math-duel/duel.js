@@ -1,4 +1,4 @@
-import { integerPattern, readBank } from "./bank.js";
+import { integerPattern, readBank } from "./bank.js?v=rondas-1";
 import { isConnectionError, rpc, rpcWithRetry } from "./rpc.js?v=conexion-1";
 import { schoolTopics } from "./topics.js";
 
@@ -587,6 +587,11 @@ function render() {
     ? `${phases[data.phase]} · Ronda ${data.round} de ${data.rounds}`
     : phases[data.phase];
   let message = data.admin ? "Comparte el QR de la sala y confirma la asistencia." : "Espera a que el docente confirme la asistencia.";
+  if (data.admin && data.phase === "lobby" && active.length >= 2) {
+    const max = maximumRounds(active.length);
+    const rounds = Math.min(data.planned_rounds ?? max, max);
+    message += ` Con los presentes se jugarán ${rounds} ${rounds === 1 ? "ronda" : "rondas"}.`;
+  }
   if (data.phase === "ready") {
     message = data.admin ? "Espera a que todos los participantes estén conectados y listos."
       : "Confirma que estás listo para comenzar.";
@@ -740,6 +745,84 @@ const topicGroups = schoolTopics.map(({ grade, topics }) => {
   return { inputs, count, toggle: groupChoice.input };
 });
 const topicInputs = topicGroups.flatMap(({ inputs }) => inputs);
+let automaticRounds = true;
+let loadingRoster = false;
+
+function participantNames(value) {
+  return value.split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
+}
+
+function maximumRounds(count) {
+  return count - (count % 2 === 0 ? 1 : 0);
+}
+
+function syncRounds() {
+  const count = participantNames($("players").value).length;
+  const rounds = $("rounds");
+  rounds.disabled = count < 2 || count > 60;
+  $("reset-rounds").disabled = rounds.disabled || automaticRounds;
+  if (rounds.disabled) {
+    rounds.value = "";
+    automaticRounds = true;
+    $("rounds-help").textContent = "Escribe entre 2 y 60 participantes para calcular el máximo.";
+  } else {
+    const max = maximumRounds(count);
+    rounds.max = max;
+    if (automaticRounds) rounds.value = max;
+    $("rounds-help").textContent = `Con esta lista puedes jugar hasta ${max} ${max === 1 ? "ronda" : "rondas"}.`;
+  }
+  syncTopicSelection();
+}
+
+function rosterStatus(message = "") {
+  $("roster-status").textContent = message;
+  $("roster-status").hidden = !message;
+}
+
+function syncRosterButton() {
+  $("load-roster").disabled = !$("class-group").value || loadingRoster;
+}
+
+$("class-group").addEventListener("change", () => {
+  rosterStatus();
+  syncRosterButton();
+});
+$("load-roster").addEventListener("click", async () => {
+  const group = $("class-group").value;
+  const setup = $("setup").value.trim();
+  if (!uuidPattern.test(setup)) {
+    rosterStatus("Escribe la clave docente para cargar la lista.");
+    $("setup").focus();
+    return;
+  }
+
+  const previous = $("players").value;
+  loadingRoster = true;
+  syncRosterButton();
+  rosterStatus(`Cargando grupo ${group}…`);
+  try {
+    const names = await rpcWithRetry("md_class_roster", { p_setup: setup.toLowerCase(), p_group: group });
+    if ($("class-group").value !== group) return;
+    if ($("setup").value.trim() !== setup) {
+      rosterStatus("Cambió la clave docente. Vuelve a cargar la lista.");
+      return;
+    }
+    if ($("players").value !== previous) {
+      rosterStatus("Editaste la lista mientras se cargaba. Pulsa «Cargar lista» para sustituirla.");
+      return;
+    }
+    $("players").value = names.join("\n");
+    automaticRounds = true;
+    syncRounds();
+    rosterStatus(`Grupo ${group} cargado. ${names.length} participantes. Puedes editar la lista.`);
+  } catch (error) {
+    if ($("class-group").value === group) rosterStatus(isConnectionError(error)
+      ? "La conexión tardó demasiado. Vuelve a pulsar «Cargar lista»." : error.message);
+  } finally {
+    loadingRoster = false;
+    syncRosterButton();
+  }
+});
 
 function syncTopicSelection() {
   let selected = 0;
@@ -754,10 +837,13 @@ function syncTopicSelection() {
   $("all-topics").indeterminate = selected > 0 && selected < topicInputs.length;
   $("topic-count").textContent = selected === 1 ? "1 tema elegido" : `${selected} temas elegidos`;
 
-  const players = $("players").value.split(/\r?\n/).filter((name) => name.trim()).length;
-  const rounds = players - (players % 2 === 0 ? 1 : 0);
-  $("topic-limit").hidden = players < 2 || selected <= rounds;
-  $("topic-limit").textContent = `Con ${players} participantes hay hasta ${rounds} ${rounds === 1 ? "ronda" : "rondas"}. Se sortearán los temas que quepan.`;
+  const input = $("rounds");
+  const rounds = input.valueAsNumber;
+  $("topic-limit").hidden = input.disabled || !input.validity.valid || !rounds || selected <= rounds;
+  if (!$("topic-limit").hidden) {
+    const planned = rounds === 1 ? "1 ronda prevista" : `${rounds} rondas previstas`;
+    $("topic-limit").textContent = `Hay ${planned}. Se sortearán los temas que quepan.`;
+  }
 }
 
 function setTopics(inputs, checked) {
@@ -773,7 +859,23 @@ $("topic-groups").addEventListener("change", (event) => {
   if (group) setTopics(group.inputs, group.toggle.checked);
   syncTopicSelection();
 });
-$("players").addEventListener("input", syncTopicSelection);
+$("players").addEventListener("input", syncRounds);
+$("rounds").addEventListener("input", () => {
+  automaticRounds = false;
+  $("reset-rounds").disabled = false;
+  syncTopicSelection();
+});
+$("rounds").addEventListener("blur", () => {
+  if (!$("rounds").value && !$("rounds").validity.badInput) {
+    automaticRounds = true;
+    syncRounds();
+  }
+});
+$("reset-rounds").addEventListener("click", () => {
+  automaticRounds = true;
+  syncRounds();
+  $("rounds").focus();
+});
 
 function syncBankSource() {
   const custom = $("bank-source").value === "custom";
@@ -785,12 +887,13 @@ function syncBankSource() {
 
 $("bank-source").addEventListener("change", syncBankSource);
 syncBankSource();
-syncTopicSelection();
+syncRounds();
+syncRosterButton();
 
 $("create-form").addEventListener("submit", async (event) => {
   event.preventDefault();
   const form = event.currentTarget;
-  const submit = form.querySelector("button");
+  const submit = $("create-tournament");
   if (submit.disabled) return;
   const fields = new FormData(form);
   submit.disabled = true;
@@ -798,14 +901,21 @@ $("create-form").addEventListener("submit", async (event) => {
   notice("Creando el torneo. La primera conexión puede tardar unos segundos.");
   try {
     const title = fields.get("title").trim();
-    const names = fields.get("players").split(/\r?\n/).map((name) => name.trim()).filter(Boolean);
+    const names = participantNames(fields.get("players"));
     const setup = fields.get("setup").trim();
     if (!title || names.length < 2 || names.length > 60 || new Set(names).size !== names.length) {
       throw new Error("Escribe el nombre del torneo y entre 2 y 60 nombres distintos.");
     }
     if (!uuidPattern.test(setup)) throw new Error("Revisa el formato de la clave docente.");
+    const rounds = fields.get("rounds") ? Number(fields.get("rounds")) : maximumRounds(names.length);
+    if (!Number.isInteger(rounds) || rounds < 1 || rounds > maximumRounds(names.length)) {
+      throw new Error(`Elige entre 1 y ${maximumRounds(names.length)} rondas.`);
+    }
     const source = fields.get("bankSource");
-    const parameters = { p_setup: setup.toLowerCase(), p_title: title, p_names: names, p_source: source };
+    const parameters = {
+      p_setup: setup.toLowerCase(), p_title: title, p_names: names,
+      p_source: source, p_rounds: automaticRounds ? null : rounds,
+    };
     if (source === "topics") {
       parameters.p_bank = fields.getAll("topics");
       if (!parameters.p_bank.length) {
@@ -813,7 +923,7 @@ $("create-form").addEventListener("submit", async (event) => {
         throw new Error("Selecciona al menos un tema.");
       }
     }
-    if (source === "custom") parameters.p_bank = readBank(await fields.get("bank").text(), names.length);
+    if (source === "custom") parameters.p_bank = readBank(await fields.get("bank").text(), rounds);
     const signature = JSON.stringify(parameters);
     if (creationAttempt?.signature !== signature) {
       creationAttempt = { signature, request: crypto.randomUUID() };
@@ -821,8 +931,11 @@ $("create-form").addEventListener("submit", async (event) => {
     const game = await rpcWithRetry("md_create_tournament", { ...parameters, p_request: creationAttempt.request });
     creationAttempt = undefined;
     form.reset();
+    automaticRounds = true;
+    rosterStatus();
     syncBankSource();
-    syncTopicSelection();
+    syncRounds();
+    syncRosterButton();
     openRoom({ game: game.id, token: game.admin, view: "teacher" });
   } catch (error) {
     if (isConnectionError(error)) {
@@ -838,7 +951,7 @@ $("create-form").addEventListener("submit", async (event) => {
 
 $("leave").addEventListener("click", closeRoom);
 $("join-form").querySelector("button").disabled = false;
-$("create-form").querySelector("button").disabled = false;
+$("create-tournament").disabled = false;
 setInterval(updateClock, 150);
 const incoming = location.hash ? parseInvite(new URL(location.href)) : null;
 if (location.hash) history.replaceState(null, "", location.pathname + location.search);

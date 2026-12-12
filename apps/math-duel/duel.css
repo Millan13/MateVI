@@ -20,6 +20,9 @@
 .duel label { font-size: .9rem; }
 .duel :is(input:not([type="radio"], [type="checkbox"]), textarea, select) { width: 100%; }
 .duel textarea { resize: vertical; }
+.field-with-action { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 8px; }
+.field-with-action button { padding-inline: 12px; white-space: nowrap; }
+.field-help { color: var(--muted); font-size: .85rem; }
 
 .topic-bank { display: grid; gap: 8px; min-width: 0; margin: 0; padding: 0; border: 0; }
 .topic-bank legend { padding: 0; font-weight: 750; }
