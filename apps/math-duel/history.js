@@ -1,18 +1,10 @@
 import { isConnectionError, rpcWithRetry } from "./rpc.js?v=conexion-1";
-import { renderTournamentReport, subtopicLabel, topicLabel } from "./report.js?v=historial-1";
+import { renderTournamentReport, subtopicLabel, topicLabel } from "./report.js?v=alumno-1";
 import { math, questionPrompt } from "./question.js";
+import { action, countLabel, formatPrecision, gameDate, historyProgress, integer, node } from "./history-ui.js";
+import { mountStudentHistory } from "./student-history.js?v=alumno-1";
 
 const $ = (id) => document.getElementById(id);
-const integer = new Intl.NumberFormat("es-MX");
-const percent = new Intl.NumberFormat("es-MX", {
-  style: "percent", minimumFractionDigits: 2, maximumFractionDigits: 2,
-});
-const change = new Intl.NumberFormat("es-MX", {
-  minimumFractionDigits: 2, maximumFractionDigits: 2, signDisplay: "exceptZero",
-});
-const date = new Intl.DateTimeFormat("es-MX", {
-  timeZone: "America/Mexico_City", dateStyle: "short", timeStyle: "short",
-});
 const keyPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 
 let teacherKey = null;
@@ -21,33 +13,6 @@ let topics = [];
 let subtopics = [];
 let activeReport;
 
-function node(tag, text, className) {
-  const result = document.createElement(tag);
-  if (text != null) result.textContent = text;
-  if (className) result.className = className;
-  return result;
-}
-
-function action(label, handler) {
-  const button = node("button", label, "secondary");
-  button.type = "button";
-  button.addEventListener("click", handler);
-  return button;
-}
-
-function formatPrecision({ answered, correct }) {
-  return answered ? percent.format(correct / answered) : "—";
-}
-
-function gameDate(game) {
-  if (!game.played_at) return "Fecha sin registrar";
-  const stamp = date.format(new Date(game.played_at));
-  return game.exact_date ? stamp : `Actividad del ${stamp}`;
-}
-
-function countLabel(count, singular, plural) {
-  return `${integer.format(count)} ${count === 1 ? singular : plural}`;
-}
 
 function validGames() {
   const value = $("history-group").value;
@@ -108,54 +73,7 @@ function renderTrend() {
     }
     entries.push({ game, ...counts });
   }
-  entries.sort((a, b) => {
-    if (!a.game.played_at || !b.game.played_at) return Number(!a.game.played_at) - Number(!b.game.played_at);
-    return Date.parse(a.game.played_at) - Date.parse(b.game.played_at);
-  });
-
-  const target = $("history-trend");
-  if (!entries.length) {
-    target.replaceChildren(node("p", "Aún no hay resultados para este grupo.", "report-status"));
-    return;
-  }
-
-  const totals = entries.reduce((sum, entry) => ({
-    correct: sum.correct + entry.correct, answered: sum.answered + entry.answered,
-    rounds: sum.rounds + entry.rounds,
-  }), { correct: 0, answered: 0, rounds: 0 });
-  const comparable = entries.filter((entry) => entry.answered && entry.game.played_at);
-  const first = comparable[0];
-  const last = comparable.at(-1);
-  const difference = comparable.length > 1 ? (last.correct / last.answered - first.correct / first.answered) * 100 : null;
-  const summary = node("dl", null, "report-metrics history-metrics");
-  for (const [name, value, description] of [
-    ["Precisión acumulada", formatPrecision(totals), `${countLabel(totals.correct, "acierto", "aciertos")} de ${countLabel(totals.answered, "respuesta", "respuestas")}`],
-    ["Torneos", integer.format(entries.length), countLabel(totals.rounds, "ronda con este contenido", "rondas con este contenido")],
-    ["Cambio", difference == null ? "—" : `${change.format(difference)} p. p.`, difference == null
-      ? "Requiere dos torneos con fecha y respuestas."
-      : "Del primer al último torneo con fecha y respuestas."],
-  ]) {
-    const card = node("div", null, "report-metric");
-    card.append(node("dt", name), node("dd", value, "report-metric-value"), node("dd", description, "report-note"));
-    summary.append(card);
-  }
-
-  const list = node("ol", null, "report-bar-list history-bars");
-  for (const { game, ...stats } of entries) {
-    const bar = node("li");
-    const line = node("div", null, "report-row");
-    const title = node("strong", game.title);
-    line.append(title, node("strong", formatPrecision(stats), "report-accuracy"));
-    const track = node("div", null, "history-track");
-    track.setAttribute("aria-hidden", "true");
-    const fill = node("span");
-    fill.style.width = `${stats.answered ? 100 * stats.correct / stats.answered : 0}%`;
-    track.append(fill);
-    bar.append(line, node("p", gameDate(game), "report-note"), track,
-      node("p", `${integer.format(stats.correct)} de ${countLabel(stats.answered, "respuesta", "respuestas")} · ${integer.format(stats.opportunities - stats.answered)} sin responder`, "report-note"));
-    list.append(bar);
-  }
-  target.replaceChildren(summary, list);
+  $("history-trend").replaceChildren(...historyProgress(entries, "Aún no hay resultados para este grupo."));
 }
 
 function renderGameList() {
@@ -203,6 +121,20 @@ async function openGame(game, trigger) {
     body.append(action("Reintentar", () => openGame(game, trigger)));
   }
 }
+
+const studentHistory = mountStudentHistory((name, fields) =>
+  rpcWithRetry(name, { p_setup: teacherKey, ...fields }), openGame);
+
+function switchMode(student) {
+  $("history-by-tournament").setAttribute("aria-pressed", String(!student));
+  $("history-by-student").setAttribute("aria-pressed", String(student));
+  $("history-tournaments").hidden = student;
+  $("history-students").hidden = !student;
+  if (student) studentHistory.activate();
+}
+
+$("history-by-tournament").addEventListener("click", () => switchMode(false));
+$("history-by-student").addEventListener("click", () => switchMode(true));
 
 const form = $("history-form");
 const submit = form.querySelector("button");
@@ -253,6 +185,8 @@ $("history-back").addEventListener("click", () => {
 });
 $("history-logout").addEventListener("click", () => {
   activeReport = undefined;
+  studentHistory.reset();
+  switchMode(false);
   teacherKey = null;
   games = [];
   topics = [];

@@ -8,11 +8,11 @@
   <link rel="stylesheet" href="../../assets/site.css?v=logo-mm-1">
   <link rel="stylesheet" href="./duel.css?v=analisis-1">
   <link rel="stylesheet" href="./report.css?v=analisis-1">
-  <link rel="stylesheet" href="./history.css?v=historial-1">
+  <link rel="stylesheet" href="./history.css?v=alumno-1">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex-swap.min.css" integrity="sha384-/YlNbK67U4WeyjZpwGJd2C4H3Lm8gq0m47PFlrmuKj9TDQzW6HbfSbWI6gpHx2ol" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
   <script defer src="../../assets/plot.js"></script>
-  <script type="module" src="./history.js?v=historial-1"></script>
+  <script type="module" src="./history.js?v=alumno-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -32,7 +32,7 @@
     <div class="history-heading">
       <div>
         <h1>Resultados</h1>
-        <p>Consulta tus torneos finalizados y el avance por tema en Math Duel.</p>
+        <p>Consulta el desempeño por torneo, tema y alumno en Math Duel.</p>
       </div>
       <button id="history-logout" type="button" class="secondary" hidden>Cerrar resultados</button>
     </div>
@@ -48,38 +48,97 @@
       <p id="history-status" class="report-note" role="status" hidden></p>
     </section>
     <div id="history-dashboard" hidden>
-      <div class="history-toolbar">
-        <div class="field">
-          <label for="history-group">Grupo</label>
-          <select id="history-group"></select>
-        </div>
-        <nav class="report-links" aria-label="Resultados">
-          <a href="#history-progress">Avance por tema</a>
-          <a href="#history-games">Torneos finalizados</a>
-        </nav>
+      <div id="history-mode" class="history-mode" role="group" aria-label="Vista de resultados">
+        <button id="history-by-tournament" class="secondary" type="button" aria-pressed="true" aria-controls="history-tournaments">Por torneo</button>
+        <button id="history-by-student" class="secondary" type="button" aria-pressed="false" aria-controls="history-students">Por alumno</button>
       </div>
-      <section id="history-progress" class="report-panel" aria-labelledby="history-progress-title">
-        <div class="report-heading">
-          <h2 id="history-progress-title" tabindex="-1">Avance por tema</h2>
-          <p>Cada barra muestra el porcentaje de aciertos de un torneo, en orden de fecha.</p>
-        </div>
-        <div class="history-filters">
+      <div id="history-tournaments">
+        <div class="history-toolbar">
           <div class="field">
-            <label for="history-topic">Tema</label>
-            <select id="history-topic"></select>
+            <label for="history-group">Grupo</label>
+            <select id="history-group"></select>
           </div>
-          <div class="field">
-            <label for="history-subtopic">Subtema</label>
-            <select id="history-subtopic"></select>
-          </div>
+          <nav class="report-links" aria-label="Resultados">
+            <a href="#history-progress">Avance por tema</a>
+            <a href="#history-games">Torneos finalizados</a>
+          </nav>
         </div>
-        <div id="history-trend" class="report-body"></div>
-      </section>
-      <section id="history-games" class="panel history-games" aria-labelledby="history-games-title">
-        <h2 id="history-games-title">Torneos finalizados</h2>
-        <p id="history-games-count" class="report-note"></p>
-        <ul id="history-games-list" class="history-list"></ul>
-      </section>
+        <section id="history-progress" class="report-panel" aria-labelledby="history-progress-title">
+          <div class="report-heading">
+            <h2 id="history-progress-title" tabindex="-1">Avance por tema</h2>
+            <p>Cada barra muestra el porcentaje de aciertos de un torneo, en orden de fecha.</p>
+          </div>
+          <div class="history-filters">
+            <div class="field">
+              <label for="history-topic">Tema</label>
+              <select id="history-topic"></select>
+            </div>
+            <div class="field">
+              <label for="history-subtopic">Subtema</label>
+              <select id="history-subtopic"></select>
+            </div>
+          </div>
+          <div id="history-trend" class="report-body"></div>
+        </section>
+        <section id="history-games" class="panel history-games" aria-labelledby="history-games-title">
+          <h2 id="history-games-title">Torneos finalizados</h2>
+          <p id="history-games-count" class="report-note"></p>
+          <ul id="history-games-list" class="history-list"></ul>
+        </section>
+      </div>
+      <div id="history-students" hidden>
+        <section class="panel student-directory" aria-labelledby="student-directory-title">
+          <h2 id="student-directory-title">Buscar alumno</h2>
+          <p class="report-note">El historial reúne las participaciones registradas con el mismo nombre y grupo.</p>
+          <div class="student-search">
+            <div class="field">
+              <label for="student-group">Grupo del alumno</label>
+              <select id="student-group" disabled></select>
+            </div>
+            <div class="field">
+              <label for="student-search">Buscar por nombre</label>
+              <input id="student-search" type="search" autocomplete="off" disabled>
+            </div>
+            <div class="field student-picker">
+              <label for="student-select">Alumno</label>
+              <select id="student-select" disabled></select>
+            </div>
+          </div>
+          <div id="student-directory-status" role="status" hidden></div>
+        </section>
+        <div id="student-profile-status" role="status" hidden></div>
+        <div id="student-profile" hidden>
+          <section class="report-panel" aria-labelledby="student-profile-title">
+            <div class="report-heading">
+              <h2 id="student-profile-title"></h2>
+              <p id="student-profile-group"></p>
+            </div>
+            <div id="student-metrics"></div>
+          </section>
+          <section class="panel student-progress" aria-labelledby="student-progress-title">
+            <div class="report-heading">
+              <h2 id="student-progress-title">Progreso del alumno</h2>
+              <p>Precisión por torneo según el tema y subtema seleccionados.</p>
+            </div>
+            <div class="history-filters">
+              <div class="field">
+                <label for="student-topic">Tema del alumno</label>
+                <select id="student-topic"></select>
+              </div>
+              <div class="field">
+                <label for="student-subtopic">Subtema del alumno</label>
+                <select id="student-subtopic"></select>
+              </div>
+            </div>
+            <div id="student-trend" class="report-body"></div>
+          </section>
+          <div id="student-topics"></div>
+          <section class="panel student-games" aria-labelledby="student-games-title">
+            <h2 id="student-games-title">Historial de torneos del alumno</h2>
+            <div id="student-games" class="report-round-list"></div>
+          </section>
+        </div>
+      </div>
     </div>
     <section id="history-game" class="report-panel" aria-labelledby="history-game-title" hidden>
       <div class="report-heading">

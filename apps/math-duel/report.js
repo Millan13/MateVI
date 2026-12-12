@@ -55,7 +55,7 @@ function formatPercent(ratio) {
   return ratio == null ? "—" : percent.format(ratio);
 }
 
-function formatTime(stats) {
+export function formatTime(stats) {
   return stats.median == null ? "—" : `${decimal.format(stats.median)} s`;
 }
 
@@ -64,19 +64,22 @@ function quantity(count, singular, plural) {
 }
 
 function summarize(rounds, player) {
+  const results = rounds.flatMap((round) => player
+    ? round.results.filter((result) => player === result.player) : round.results);
+  return summarizeOutcomes(results);
+}
+
+export function summarizeOutcomes(results) {
   let correct = 0;
   let incorrect = 0;
   let skipped = 0;
   const times = [];
 
-  for (const round of rounds) {
-    for (const result of round.results) {
-      if (player && player !== result.player) continue;
-      if (result.correct === true) correct++;
-      else if (result.correct === false) incorrect++;
-      else skipped++;
-      if (Number.isFinite(result.elapsed)) times.push(result.elapsed);
-    }
+  for (const result of results) {
+    if (result.correct === true) correct++;
+    else if (result.correct === false) incorrect++;
+    else skipped++;
+    if (Number.isFinite(result.elapsed)) times.push(result.elapsed);
   }
   const answered = correct + incorrect;
   const scheduled = answered + skipped;
@@ -331,11 +334,23 @@ function roundSection(rounds, renderQuestion, math) {
   return section;
 }
 
+function orderedTopics(rounds) {
+  return groupRounds(rounds, "topic", topicLabel).sort((a, b) =>
+    (b.stats.accuracy ?? -1) - (a.stats.accuracy ?? -1) || a.label.localeCompare(b.label, "es-MX"));
+}
+
+export function renderStudentTopics(rounds) {
+  const section = topicSection(orderedTopics(rounds.map((round) => ({
+    topic: round.topic, subtopic: round.subtopic, results: [round],
+  }))));
+  section.id = "student-history-topics";
+  return section;
+}
+
 export function renderTournamentReport({ players, rounds }, renderQuestion, math) {
   if (!rounds.length) return [node("p", "report-note", "El torneo no tiene rondas registradas.")];
   const stats = summarize(rounds);
-  const topics = groupRounds(rounds, "topic", topicLabel).sort((a, b) =>
-    (b.stats.accuracy ?? -1) - (a.stats.accuracy ?? -1) || a.label.localeCompare(b.label, "es-MX"));
+  const topics = orderedTopics(rounds);
   const grades = groupRounds(rounds, "grade", (key) => `${key}.º de preparatoria`)
     .sort((a, b) => Number(a.key) - Number(b.key));
   const levels = groupRounds(rounds, "difficulty", (key) => key ? difficultyLabel(key) : "");
