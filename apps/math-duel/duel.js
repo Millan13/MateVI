@@ -1,5 +1,6 @@
 import { integerPattern, readBank } from "./bank.js";
 import { isConnectionError, rpc, rpcWithRetry } from "./rpc.js?v=conexion-1";
+import { schoolTopics } from "./topics.js";
 
 const $ = (id) => document.getElementById(id);
 const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -327,11 +328,53 @@ function math(node, tex, displayMode = false) {
   window.katex.render(tex, node, { displayMode, throwOnError: false, trust: false });
 }
 
+function questionDiagram(diagram) {
+  if (diagram?.kind === "shaded_frame") {
+    const frame = element("div");
+    frame.className = "question-frame";
+    frame.setAttribute("role", "img");
+    frame.setAttribute("aria-label", "Rectángulo sombreado con un cuadrado blanco en el interior.");
+    return frame;
+  }
+  if (diagram?.kind !== "function_graph" || !window.plot) return null;
+  const { a, b, curve } = diagram;
+  if (!Number.isFinite(a) || !Number.isFinite(b)) return null;
+
+  const functions = {
+    linear: (x) => a * x + b,
+    quadratic: (x) => a * x ** 2 + b,
+    root: (x) => a * Math.sqrt(x) + b,
+    cubic: (x) => a * x ** 3 + b * x,
+  };
+  if (!Object.hasOwn(functions, curve)) return null;
+  const fn = functions[curve];
+  const left = curve === "root" ? 0 : -2;
+  const values = [0, fn(left), fn(0), fn(2)];
+  const low = Math.min(...values);
+  const high = Math.max(...values);
+  const padding = (high - low) * .12;
+  const canvas = element("canvas");
+  canvas.className = "question-graph";
+  canvas.setAttribute("role", "img");
+  canvas.setAttribute("aria-label", "Gráfica de la función indicada en el ejercicio.");
+  const observer = new ResizeObserver(() => {
+    if (canvas.clientWidth <= 70) return;
+    window.plot(canvas, [-2, 2, low - padding, high + padding], ({ curve: draw, dot }) => {
+      draw(fn, "#214da3", left, 2);
+      if (curve === "root") dot(0, fn(0));
+    });
+  });
+  observer.observe(canvas);
+  return canvas;
+}
+
 function renderQuestion(question, canAnswer, answered) {
   if (!question) return [];
   const prompt = element("div");
   prompt.className = "prompt";
   math(prompt, question.prompt, true);
+  const diagram = questionDiagram(question.diagram);
+  if (diagram) prompt.append(diagram);
   if (!canAnswer) return [prompt];
   if (answered) return [prompt, element("p", "Respuesta registrada. Espera el cierre de la ronda.")];
 
@@ -663,15 +706,86 @@ $("seat-form").addEventListener("submit", (event) => {
   loadSharedEntry();
 });
 
+function topicCheckbox(text, detail) {
+  const label = element("label");
+  label.className = "topic-check";
+  const input = element("input");
+  input.type = "checkbox";
+  const copy = element("span", text);
+  if (detail) copy.append(element("small", detail));
+  label.append(input, copy);
+  return { label, input };
+}
+
+const topicGroups = schoolTopics.map(({ grade, topics }) => {
+  const group = element("details");
+  group.className = "topic-group";
+  const summary = element("summary");
+  const count = element("span");
+  count.className = "topic-group-count";
+  summary.append(element("span", grade), count);
+  const groupChoice = topicCheckbox(`Seleccionar todos los temas de ${grade}`);
+  groupChoice.label.classList.add("topic-grade-check");
+  const list = element("div");
+  list.className = "topic-options";
+  const inputs = topics.map(([key, title, description]) => {
+    const topic = topicCheckbox(title, description);
+    topic.input.name = "topics";
+    topic.input.value = key;
+    list.append(topic.label);
+    return topic.input;
+  });
+  group.append(summary, groupChoice.label, list);
+  $("topic-groups").append(group);
+  return { inputs, count, toggle: groupChoice.input };
+});
+const topicInputs = topicGroups.flatMap(({ inputs }) => inputs);
+
+function syncTopicSelection() {
+  let selected = 0;
+  for (const { inputs, count, toggle } of topicGroups) {
+    const checked = inputs.filter((input) => input.checked).length;
+    toggle.checked = checked === inputs.length;
+    toggle.indeterminate = checked > 0 && checked < inputs.length;
+    count.textContent = `${checked}/${inputs.length}`;
+    selected += checked;
+  }
+  $("all-topics").checked = selected === topicInputs.length;
+  $("all-topics").indeterminate = selected > 0 && selected < topicInputs.length;
+  $("topic-count").textContent = selected === 1 ? "1 tema elegido" : `${selected} temas elegidos`;
+
+  const players = $("players").value.split(/\r?\n/).filter((name) => name.trim()).length;
+  const rounds = players - (players % 2 === 0 ? 1 : 0);
+  $("topic-limit").hidden = players < 2 || selected <= rounds;
+  $("topic-limit").textContent = `Con ${players} participantes hay hasta ${rounds} ${rounds === 1 ? "ronda" : "rondas"}. Se sortearán los temas que quepan.`;
+}
+
+function setTopics(inputs, checked) {
+  for (const input of inputs) input.checked = checked;
+}
+
+$("all-topics").addEventListener("change", (event) => {
+  setTopics(topicInputs, event.target.checked);
+  syncTopicSelection();
+});
+$("topic-groups").addEventListener("change", (event) => {
+  const group = topicGroups.find(({ toggle }) => toggle === event.target);
+  if (group) setTopics(group.inputs, group.toggle.checked);
+  syncTopicSelection();
+});
+$("players").addEventListener("input", syncTopicSelection);
+
 function syncBankSource() {
   const custom = $("bank-source").value === "custom";
   $("custom-bank").hidden = !custom;
+  $("topic-bank").hidden = custom;
   $("bank").disabled = !custom;
   $("bank").required = custom;
 }
 
 $("bank-source").addEventListener("change", syncBankSource);
 syncBankSource();
+syncTopicSelection();
 
 $("create-form").addEventListener("submit", async (event) => {
   event.preventDefault();
@@ -692,6 +806,13 @@ $("create-form").addEventListener("submit", async (event) => {
     if (!uuidPattern.test(setup)) throw new Error("Revisa el formato de la clave docente.");
     const source = fields.get("bankSource");
     const parameters = { p_setup: setup.toLowerCase(), p_title: title, p_names: names, p_source: source };
+    if (source === "topics") {
+      parameters.p_bank = fields.getAll("topics");
+      if (!parameters.p_bank.length) {
+        $("all-topics").focus();
+        throw new Error("Selecciona al menos un tema.");
+      }
+    }
     if (source === "custom") parameters.p_bank = readBank(await fields.get("bank").text(), names.length);
     const signature = JSON.stringify(parameters);
     if (creationAttempt?.signature !== signature) {
@@ -701,6 +822,7 @@ $("create-form").addEventListener("submit", async (event) => {
     creationAttempt = undefined;
     form.reset();
     syncBankSource();
+    syncTopicSelection();
     openRoom({ game: game.id, token: game.admin, view: "teacher" });
   } catch (error) {
     if (isConnectionError(error)) {

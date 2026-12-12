@@ -5,7 +5,7 @@ Piloto de duelos matemáticos todos contra todos. Practica la resolución con pa
 ## Ejecutar el piloto
 
 1. Desde la raíz, ejecuta `python3 -m http.server 8000` y abre `http://localhost:8000/apps/math-duel/`.
-2. Crea un torneo con un nombre, entre 2 y 60 participantes distintos y la clave docente existente en Supabase. **Álgebra y cálculo básico** se selecciona por defecto.
+2. Escribe un nombre, entre 2 y 60 participantes distintos y la clave docente de Supabase. Abre **4.º de preparatoria** o **6.º de preparatoria** y elige los temas. Puedes combinar grados, marcar un grado completo o usar **Seleccionar todos** y quitar los temas que quieras.
 3. Copia y guarda en privado el enlace docente. Pulsa **Mostrar QR de la sala** y compártelo con el grupo. Los estudiantes escanean el mismo QR, seleccionan su nombre y entran a la sala de espera sin PIN. Para la prueba local, usa **Abrir vista de estudiante** en ventanas o perfiles separados. El QR para celulares debe apuntar a una dirección accesible para el grupo.
 4. Genera los duelos. Cada participante pulsa **Estoy listo** y el docente inicia la ronda cuando todos estén listos y conectados.
 5. Al terminar la ronda se muestran la solución, los puntos, el resultado del duelo y la clasificación. El docente avanza a la siguiente ronda o finaliza el torneo.
@@ -20,30 +20,9 @@ La aplicación retira las credenciales de la barra de direcciones y guarda la se
 
 ## Bancos de ejercicios
 
-**Álgebra y cálculo básico** tiene 656 variantes en 21 familias, con respuesta entera u opción múltiple y tiempos de 45 a 60 segundos. El banco intercala los cinco temas y elige ejercicios distintos para cada ronda.
+**Elegir temas por grado** ofrece 5,616 variantes en 78 familias, repartidas en los 23 temas del [catálogo escolar](./topics.js). Combina respuesta entera y opción múltiple, con cuadros para áreas sombreadas y gráficas para la clasificación de funciones. Los ejercicios tienen entre 45 y 120 segundos. Cada bloque completo de cinco rondas incluye un reto si alguno de los temas programados en ese bloque tiene reactivos de reto.
 
-| Tema | Reactivos |
-|---|---|
-| Álgebra | Suma, resta, multiplicación y división de fracciones algebraicas, simplificación por factorización, cuadrado de binomio y binomios conjugados |
-| Dominio | Polinomios, raíces cuadradas y fracciones con denominador lineal |
-| Rango | Parábolas con mínimo o máximo y raíces cuadradas desplazadas |
-| Límites | Sustitución, factor común, diferencia de cuadrados y límites laterales |
-| Derivadas | Polinomios, productos sencillos y pendiente de la tangente |
-
-**Banco MateVI (temas variados)** genera una pregunta por ronda con tiempos de 45 a 75 segundos. Combina respuesta entera y opción múltiple. Recorre estos temas en orden y elige variantes sin repetir enunciados dentro de un torneo.
-
-| Tema | Ejercicios |
-|---|---|
-| Límites | Sustitución, factorización, racionalización y ε–δ |
-| Recta tangente | Pendiente, derivada de una cúbica y ordenada al origen |
-| Trigonometría | Seno, coseno y conversión de radianes a grados |
-| Continuidad | Límites laterales, clasificación de discontinuidades y ajuste de funciones por tramos |
-| Regresión | Predicción, pendiente y correlación |
-| Estadística descriptiva | Media, mediana y rango en ejemplos simulados |
-| Álgebra | Ecuaciones lineales y orden de operaciones |
-| Probabilidad | Eventos simples y complemento |
-
-El primer recorrido de los ocho temas ocupa ocho rondas. Una prueba de dos participantes tiene una ronda de límites. En **Práctica rápida (aritmética)** se alternan restas de enteros y multiplicaciones, con 45 segundos por ejercicio. Supabase genera los dos bancos y conserva las soluciones.
+Supabase baraja los temas elegidos y recorre esa lista antes de volver al primer tema. Si se necesitan menos rondas que temas, se usa un subconjunto sorteado. Cada tema puede usarse por sí solo en un torneo de hasta 60 participantes y los enunciados son distintos dentro de la selección de cada torneo.
 
 Selecciona **Subir mi propio banco (JSON)** para usar tus ejercicios.
 
@@ -62,12 +41,13 @@ Escribe enunciados y opciones en LaTeX sin delimitadores. Para una opción de te
 
 ### Consultar el banco como docente
 
-El repositorio contiene las plantillas de [Álgebra y cálculo básico](../../supabase/migrations/20261210053519_math_duel_algebra_calculus_bank.sql), [Banco MateVI](../../supabase/migrations/20261208124843_math_duel_curriculum_bank.sql) y [Práctica rápida](../../supabase/migrations/20261208124440_math_duel_practice_bank.sql). Supabase elige los reactivos al crear el torneo y guarda esa selección en `math_duel.games.bank`.
+El repositorio contiene las [plantillas de los 23 temas](../../supabase/migrations/20261212025045_math_duel_school_topics.sql). El banco asignado se genera al crear el torneo y se guarda en el esquema privado de Supabase, en `math_duel.games.bank`.
 
 Para ver el banco asignado, abre el [Editor SQL de Supabase](https://supabase.com/dashboard/project/rmmcfmrbiswajpusrdno/sql/new), sustituye el nombre en la consulta y pulsa **Run**. Los enunciados y las opciones aparecen en LaTeX.
 
 ```sql
-SELECT g.id AS torneo, q.pos AS ronda, q.item->>'topic' AS tema,
+SELECT g.id AS torneo, q.pos AS ronda, q.item->>'grade' AS grado, q.item->>'topic' AS tema,
+       q.item->>'subtopic' AS tipo_de_ejercicio, q.item->>'seconds' AS segundos,
        q.item->>'prompt' AS reactivo, q.item->'options' AS opciones,
        q.item->>'answer' AS respuesta
 FROM math_duel.games AS g
@@ -80,11 +60,13 @@ La consulta muestra el banco asignado al crear el torneo. Si las ausencias reduc
 
 ## Arquitectura y backend
 
-El frontend estático usa `duel.js` para el flujo de la sala, `bank.js` para validar el banco y `rpc.js` para consultar las RPC con la clave publicable de Supabase. KaTeX renderiza las expresiones y deja visible el LaTeX si la biblioteca no carga. La interfaz consulta el estado cada dos segundos y usa las marcas de tiempo de Supabase para mostrar la cuenta regresiva y el cronómetro. El servidor valida y puntúa cada entrega.
+El frontend estático usa `duel.js` para el flujo de la sala, `topics.js` para el catálogo por grado, `bank.js` para validar los archivos JSON y `rpc.js` para consultar las RPC con la clave publicable de Supabase. KaTeX renderiza las expresiones y deja visible el LaTeX si la biblioteca no carga. La interfaz consulta el estado cada dos segundos y usa las marcas de tiempo de Supabase para mostrar la cuenta regresiva y el cronómetro. El servidor valida y puntúa cada entrega.
 
 El esquema `math_duel` del proyecto `intercambio-navideno` almacena torneos y bancos (`games`), participantes, credenciales y actividad reciente (`players`), duelos por ronda (`matches`), intentos (`answers`) y claves docentes (`setup_secret`). `answers` registra respuesta, acierto, hora de recepción y puntos, con una clave primaria por torneo, ronda y participante. Los tiempos pueden calcularse con el inicio de la ronda. El piloto solo guarda el inicio de la ronda actual en `games`, por lo que el tiempo histórico de cada ejercicio requiere persistir las marcas de cada ronda.
 
 Las [definiciones SQL recuperadas](../../docs/math-duel-rpc.sql) documentan las RPC originales. `md_create_algebra_calculus`, `md_create_curriculum` y `md_create_demo` generan los bancos de álgebra y cálculo, temas variados y práctica rápida, respectivamente. Las tres llaman a `md_create_secure`, que verifica la clave docente y delega en `md_create`. `md_action` autentica con token del torneo y sirve el estado, la asistencia, la preparación, la cuenta regresiva, los intentos y el avance de ronda. El servidor serializa las operaciones por torneo con un bloqueo de fila. Según el acierto y el orden de recepción del servidor asigna 1.00, 0.50 o 0.00 puntos.
+
+`md_create_tournament` comprueba la clave docente y arma el banco escolar mediante `math_duel.build_topic_bank` antes de crear el torneo. El generador y las soluciones quedan en el esquema privado. El torneo conserva el grado, tema, familia, dificultad y tiempo de cada reactivo.
 
 `md_room` crea el código de sala con credencial docente, lista los lugares disponibles con el código compartido y entrega una credencial individual al ocupar un lugar. La reserva y la liberación usan el mismo bloqueo de torneo que `md_action`. Un identificador de solicitud permite recuperar una reserva tras perder la respuesta de red. La biblioteca `qrcode-generator` 2.0.4 (MIT) dibuja el QR en el navegador.
 
@@ -97,5 +79,6 @@ Las [definiciones SQL recuperadas](../../docs/math-duel-rpc.sql) documentan las 
 - Para Banco MateVI se verificaron 1,498 variantes de 23 familias, el reparto de temas para 2, 9, 21 y 60 participantes y un torneo sintético completo de 9 con ambos tipos de respuesta. Se revirtieron los datos de prueba y se comprobó en Chrome el selector de los tres bancos. [Migración de Banco MateVI](../../supabase/migrations/20261208124843_math_duel_curriculum_bank.sql).
 - Para el acceso por QR se verificaron en Supabase los permisos, la reserva única, los reintentos, la liberación y el cierre al generar los duelos. En Chrome con una API simulada se probó el QR docente y la vista móvil de estudiante, incluidos dos intentos de elegir el mismo nombre y la recarga de la sala. [Migración de acceso por QR](../../supabase/migrations/20261210050048_math_duel_room_qr.sql).
 - Para Álgebra y cálculo básico se verificaron las 656 variantes, los bancos para 2, 5, 21 y 60 participantes y un torneo completo de cinco con los dos tipos de respuesta. Los datos ficticios se revirtieron. [Migración de Álgebra y cálculo básico](../../supabase/migrations/20261210053519_math_duel_algebra_calculus_bank.sql).
+- Para el banco escolar se verificaron en Supabase los 23 temas por separado para 60 inscritos, un banco combinado con los 23 temas y el límite de 120 segundos. Se completó un torneo ficticio de tres participantes con QR y reactivos de distintos grados. La prueba comprobó que la solución se revela al cerrar la ronda y revirtió los datos. En Chrome se verificaron desde el portal el selector global y por grado, la deselección, el uso de un JSON y la presentación de ambas figuras en un celular simulado.
 - Antes de usar estudiantes reales, endurecer las RPC con una migración versionada. Validar el banco también en el servidor, limitar el estado que recibe cada rol y publicar los puntos únicamente al cerrar la ronda. Hoy el estado devuelve los nombres y los puntos acumulados a todo participante autenticado, incluso durante la ronda. Incluir el identificador de ronda en los envíos para distinguir una solicitud demorada y devolver un error explícito al ejecutar una acción en una fase o con un rol incorrecto.
 - Después, incorporar el proyector con credencial de solo lectura, Realtime y Presence, tiempos y resultados históricos, métricas y exportación CSV. Validar la reconexión, el vencimiento, los envíos concurrentes y una prueba de aula con unos 25 dispositivos.

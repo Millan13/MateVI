@@ -1,0 +1,35 @@
+export const schoolTopics = [
+  {
+    grade: "4.º de preparatoria",
+    topics: [
+      ["factorizacion", "Factorización"],
+      ["productos_notables", "Productos notables"],
+      ["operaciones_polinomios", "Operaciones con polinomios"],
+      ["fracciones_algebraicas", "Operaciones con fracciones algebraicas"],
+      ["extraccion_raices", "Extracción de factores de una raíz"],
+      ["lenguaje_algebraico", "Traducción del lenguaje verbal a algebraico"],
+      ["leyes_exponentes", "Leyes de los exponentes"],
+      ["notacion_cientifica", "Notación científica"],
+      ["conjuntos_numericos", "Pertenencia a conjuntos numéricos", "Naturales, enteros, racionales, irracionales y reales."],
+      ["propiedades_reales", "Propiedades de los números reales"],
+      ["areas_sombreadas", "Áreas sombreadas con expresiones algebraicas"],
+      ["ecuaciones", "Ecuaciones de primer y segundo grado"],
+      ["inecuaciones", "Inecuaciones de primer y segundo grado"],
+    ],
+  },
+  {
+    grade: "6.º de preparatoria",
+    topics: [
+      ["evaluacion_funciones", "Evaluación de funciones"],
+      ["composicion_funciones", "Composición de funciones"],
+      ["dominio_y_rango", "Dominio y rango de funciones"],
+      ["clasificacion_grafica", "Clasificación y paridad en gráficas de funciones", "Inyectividad, suprayectividad, biyectividad y simetría."],
+      ["limites_evaluacion", "Límites por evaluación"],
+      ["limites_indeterminados", "Límites indeterminados 0/0", "Por factorización y por racionalización."],
+      ["limites_infinito", "Límites al infinito", "Cocientes de polinomios."],
+      ["continuidad", "Continuidad en un punto", "Encuentra el valor de k que asegura la continuidad."],
+      ["derivada", "Derivada"],
+      ["puntos_criticos", "Puntos críticos"],
+    ],
+  },
+];

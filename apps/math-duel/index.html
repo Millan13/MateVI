@@ -6,10 +6,11 @@
   <meta name="referrer" content="no-referrer">
   <title>Math Duel | MateVI</title>
   <link rel="stylesheet" href="../../assets/site.css?v=logo-mm-1">
-  <link rel="stylesheet" href="./duel.css?v=20261210-resultados">
+  <link rel="stylesheet" href="./duel.css?v=temas-1">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex-swap.min.css" integrity="sha384-/YlNbK67U4WeyjZpwGJd2C4H3Lm8gq0m47PFlrmuKj9TDQzW6HbfSbWI6gpHx2ol" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <script type="module" src="./duel.js?v=conexion-1"></script>
+  <script defer src="../../assets/plot.js"></script>
+  <script type="module" src="./duel.js?v=temas-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
@@ -59,12 +60,22 @@
             <div class="field">
               <label for="bank-source">Banco de ejercicios</label>
               <select id="bank-source" name="bankSource">
-                <option value="algebra">Álgebra y cálculo básico</option>
-                <option value="curriculum">Banco MateVI (temas variados)</option>
-                <option value="practice">Práctica rápida (aritmética)</option>
+                <option value="topics">Elegir temas por grado</option>
                 <option value="custom">Subir mi propio banco (JSON)</option>
               </select>
             </div>
+            <fieldset id="topic-bank" class="topic-bank">
+              <legend>Temas del torneo</legend>
+              <div class="topic-bank-heading">
+                <label class="topic-check" for="all-topics">
+                  <input id="all-topics" type="checkbox">
+                  <span>Seleccionar todos</span>
+                </label>
+                <span id="topic-count" role="status"></span>
+              </div>
+              <div id="topic-groups"></div>
+              <p id="topic-limit" class="topic-limit" role="status" hidden></p>
+            </fieldset>
             <div id="custom-bank" class="field" hidden>
               <label for="bank">Archivo del banco (JSON)</label>
               <input id="bank" name="bank" type="file" accept=".json,application/json" disabled>
