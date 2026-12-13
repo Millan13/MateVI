@@ -1,0 +1,679 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-12-13T00:00:04+00:00",
+  "title": "Design System: MateVI",
+  "extensions": {
+    "colorMeta": {
+      "bg": {
+        "role": "neutral",
+        "displayName": "Fondo galería",
+        "canonical": "#f5f6f8",
+        "tonalRamp": [
+          "#0b0b0c",
+          "#242526",
+          "#414243",
+          "#606163",
+          "#818284",
+          "#a4a5a7",
+          "#c8c9cb",
+          "#edeef0"
+        ]
+      },
+      "surface": {
+        "role": "neutral",
+        "displayName": "Blanco superficie",
+        "canonical": "#ffffff",
+        "tonalRamp": [
+          "#0b0b0b",
+          "#252525",
+          "#424242",
+          "#616161",
+          "#828282",
+          "#a5a5a5",
+          "#c9c9c9",
+          "#eeeeee"
+        ]
+      },
+      "surface-2": {
+        "role": "neutral",
+        "displayName": "Gris placa",
+        "canonical": "#eef1f5",
+        "tonalRamp": [
+          "#090b0e",
+          "#232528",
+          "#404245",
+          "#5f6165",
+          "#808286",
+          "#a2a5a9",
+          "#c6c9cd",
+          "#eceff3"
+        ]
+      },
+      "border": {
+        "role": "neutral",
+        "displayName": "Borde",
+        "canonical": "#e2e6ec",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252a",
+          "#3f4247",
+          "#5e6167",
+          "#7f8388",
+          "#a1a5ab",
+          "#c5c9cf",
+          "#ebeff5"
+        ]
+      },
+      "border-strong": {
+        "role": "neutral",
+        "displayName": "Borde firme",
+        "canonical": "#c9d0da",
+        "tonalRamp": [
+          "#070b12",
+          "#20252d",
+          "#3d424b",
+          "#5c626a",
+          "#7c838c",
+          "#9fa6af",
+          "#c3cad4",
+          "#e8eff9"
+        ]
+      },
+      "ink": {
+        "role": "primary",
+        "displayName": "Tinta MateVI",
+        "canonical": "#0d1726",
+        "tonalRamp": [
+          "#080b11",
+          "#1f252f",
+          "#3a4350",
+          "#576273",
+          "#778395",
+          "#9ca6b5",
+          "#c1cad6",
+          "#e9eff8"
+        ]
+      },
+      "ink-hover": {
+        "role": "primary",
+        "displayName": "Tinta suave",
+        "canonical": "#24324a",
+        "tonalRamp": [
+          "#070b14",
+          "#1d2533",
+          "#374255",
+          "#53627a",
+          "#74839d",
+          "#99a6bc",
+          "#bfcadc",
+          "#e7effc"
+        ]
+      },
+      "muted": {
+        "role": "neutral",
+        "displayName": "Gris texto",
+        "canonical": "#536072",
+        "tonalRamp": [
+          "#080b11",
+          "#1f262f",
+          "#3a434f",
+          "#566273",
+          "#778395",
+          "#9ba6b5",
+          "#c1cad6",
+          "#e9eff8"
+        ]
+      },
+      "accent": {
+        "role": "primary",
+        "displayName": "Azul MateVI",
+        "canonical": "#2459d6",
+        "tonalRamp": [
+          "#00052d",
+          "#051d5c",
+          "#143990",
+          "#2657c7",
+          "#467bee",
+          "#73a2ff",
+          "#a2c9ff",
+          "#d2efff"
+        ]
+      },
+      "accent-strong": {
+        "role": "primary",
+        "displayName": "Azul profundo",
+        "canonical": "#1d4fc4",
+        "tonalRamp": [
+          "#00052c",
+          "#061e5a",
+          "#163a8c",
+          "#2958c3",
+          "#497ce9",
+          "#75a3fe",
+          "#a3c9ff",
+          "#d3efff"
+        ]
+      },
+      "accent-soft": {
+        "role": "primary",
+        "displayName": "Azul niebla",
+        "canonical": "#e8efff",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252c",
+          "#3e424b",
+          "#5c616e",
+          "#7d828f",
+          "#a0a5b0",
+          "#c5c9d2",
+          "#ebeef5"
+        ]
+      },
+      "success": {
+        "role": "secondary",
+        "displayName": "Verde logro",
+        "canonical": "#127a52",
+        "tonalRamp": [
+          "#001105",
+          "#002e1a",
+          "#054f33",
+          "#1a724e",
+          "#43956e",
+          "#75b594",
+          "#a5d7bc",
+          "#d5f9e5"
+        ]
+      },
+      "success-soft": {
+        "role": "secondary",
+        "displayName": "Verde logro pálido",
+        "canonical": "#e3f6ec",
+        "tonalRamp": [
+          "#080d0a",
+          "#1f2723",
+          "#3a453f",
+          "#56655e",
+          "#77877f",
+          "#9ba9a2",
+          "#c1ccc6",
+          "#e9f1ec"
+        ]
+      },
+      "warning": {
+        "role": "secondary",
+        "displayName": "Ámbar aviso",
+        "canonical": "#8a5a00",
+        "tonalRamp": [
+          "#160700",
+          "#371f00",
+          "#5b3a00",
+          "#83570f",
+          "#a67838",
+          "#c49d6b",
+          "#e3c49c",
+          "#ffebce"
+        ]
+      },
+      "warning-soft": {
+        "role": "secondary",
+        "displayName": "Ámbar aviso pálido",
+        "canonical": "#fff4dc",
+        "tonalRamp": [
+          "#0e0b05",
+          "#29251a",
+          "#484133",
+          "#69604d",
+          "#8a816e",
+          "#aca494",
+          "#cfc9bb",
+          "#f3eee4"
+        ]
+      },
+      "danger": {
+        "role": "secondary",
+        "displayName": "Rojo error",
+        "canonical": "#b42318",
+        "tonalRamp": [
+          "#230000",
+          "#4d0100",
+          "#7b150e",
+          "#ac2b20",
+          "#d45242",
+          "#ee8171",
+          "#ffafa1",
+          "#ffdcd1"
+        ]
+      },
+      "danger-soft": {
+        "role": "secondary",
+        "displayName": "Rojo error pálido",
+        "canonical": "#fdecea",
+        "tonalRamp": [
+          "#120807",
+          "#2e2220",
+          "#4c3e3d",
+          "#6c5d5c",
+          "#8d7e7d",
+          "#b1a19f",
+          "#d5c5c3",
+          "#fbeae8"
+        ]
+      },
+      "violet": {
+        "role": "tertiary",
+        "displayName": "Violeta",
+        "canonical": "#5b45d6",
+        "tonalRamp": [
+          "#0a012c",
+          "#21155a",
+          "#3b2e8d",
+          "#5849c4",
+          "#766deb",
+          "#9897ff",
+          "#bebfff",
+          "#e6e8ff"
+        ]
+      },
+      "violet-soft": {
+        "role": "tertiary",
+        "displayName": "Violeta pálido",
+        "canonical": "#f0ecff",
+        "tonalRamp": [
+          "#0b0a0f",
+          "#25242c",
+          "#43404b",
+          "#625f6d",
+          "#83808f",
+          "#a6a3b0",
+          "#cac7d2",
+          "#efedf5"
+        ]
+      },
+      "tint-calculo": {
+        "role": "tertiary",
+        "displayName": "Tinte Cálculo",
+        "canonical": "#eaf1ff",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252b",
+          "#3e424a",
+          "#5c616c",
+          "#7d828e",
+          "#a0a5af",
+          "#c5c9d1",
+          "#eceef4"
+        ]
+      },
+      "line-calculo": {
+        "role": "tertiary",
+        "displayName": "Línea Cálculo",
+        "canonical": "#2459d6",
+        "tonalRamp": [
+          "#00052d",
+          "#051d5c",
+          "#143990",
+          "#2657c7",
+          "#467bee",
+          "#73a2ff",
+          "#a2c9ff",
+          "#d2efff"
+        ]
+      },
+      "tint-algebra": {
+        "role": "tertiary",
+        "displayName": "Tinte Álgebra",
+        "canonical": "#e6f6ee",
+        "tonalRamp": [
+          "#040e09",
+          "#1c2823",
+          "#38453f",
+          "#57655e",
+          "#78867f",
+          "#9aa9a2",
+          "#becdc6",
+          "#e3f3eb"
+        ]
+      },
+      "line-algebra": {
+        "role": "tertiary",
+        "displayName": "Línea Álgebra",
+        "canonical": "#148a5b",
+        "tonalRamp": [
+          "#001104",
+          "#002f18",
+          "#005030",
+          "#00744a",
+          "#38976b",
+          "#6fb791",
+          "#a1d8b9",
+          "#d2fae3"
+        ]
+      },
+      "tint-estadistica": {
+        "role": "tertiary",
+        "displayName": "Tinte Estadística",
+        "canonical": "#fdf3e1",
+        "tonalRamp": [
+          "#0d0b06",
+          "#29241d",
+          "#474136",
+          "#686052",
+          "#898173",
+          "#aba498",
+          "#cec8be",
+          "#f2eee6"
+        ]
+      },
+      "line-estadistica": {
+        "role": "tertiary",
+        "displayName": "Línea Estadística",
+        "canonical": "#b86e00",
+        "tonalRamp": [
+          "#1a0400",
+          "#3e1a00",
+          "#653300",
+          "#904f00",
+          "#b4711f",
+          "#d1985e",
+          "#eebf93",
+          "#ffe8c7"
+        ]
+      },
+      "tint-juegos": {
+        "role": "tertiary",
+        "displayName": "Tinte Juegos",
+        "canonical": "#f0ecff",
+        "tonalRamp": [
+          "#0b0a0f",
+          "#25242c",
+          "#43404b",
+          "#625f6d",
+          "#83808f",
+          "#a6a3b0",
+          "#cac7d2",
+          "#efedf5"
+        ]
+      },
+      "line-juegos": {
+        "role": "tertiary",
+        "displayName": "Línea Juegos",
+        "canonical": "#5b45d6",
+        "tonalRamp": [
+          "#0a012c",
+          "#21155a",
+          "#3b2e8d",
+          "#5849c4",
+          "#766deb",
+          "#9897ff",
+          "#bebfff",
+          "#e6e8ff"
+        ]
+      },
+      "plot-grid": {
+        "role": "neutral",
+        "displayName": "Rejilla de gráfica",
+        "canonical": "#e8ecf2",
+        "tonalRamp": [
+          "#090b0f",
+          "#22252a",
+          "#3f4247",
+          "#5e6167",
+          "#7f8388",
+          "#a2a5ab",
+          "#c5c9cf",
+          "#ebeff5"
+        ]
+      }
+    },
+    "typographyMeta": {
+      "display": {
+        "displayName": "Display",
+        "purpose": "Título de introducción del portal."
+      },
+      "headline": {
+        "displayName": "Headline",
+        "purpose": "h1 de páginas interiores."
+      },
+      "title": {
+        "displayName": "Title",
+        "purpose": "h2 de sección y paneles."
+      },
+      "subtitle": {
+        "displayName": "Subtitle",
+        "purpose": "Títulos de tarjeta y h3."
+      },
+      "body": {
+        "displayName": "Body",
+        "purpose": "Texto corriente con ss01."
+      },
+      "label": {
+        "displayName": "Label",
+        "purpose": "Botones, chips y leyendas."
+      },
+      "meta": {
+        "displayName": "Meta",
+        "purpose": "Migas, metadatos, ayudas y notas."
+      },
+      "numeric": {
+        "displayName": "Numeric",
+        "purpose": "Reloj, métricas y puntos con numerales tabulares."
+      }
+    },
+    "shadows": [
+      {
+        "name": "shadow-hover",
+        "value": "0 10px 28px -14px rgb(13 23 38 / .28)",
+        "purpose": "Tarjeta de actividad al pasar el cursor."
+      },
+      {
+        "name": "badge",
+        "value": "0 1px 2px rgb(13 23 38 / .12)",
+        "purpose": "Insignia de estado sobre la miniatura."
+      },
+      {
+        "name": "field-focus",
+        "value": "0 0 0 3px rgb(36 89 214 / .22)",
+        "purpose": "Anillo de foco en campos."
+      }
+    ],
+    "motion": [
+      {
+        "name": "ease-out",
+        "value": "cubic-bezier(.16, 1, .3, 1)",
+        "purpose": "Curva de salida para elevación, escala de miniatura, flechas, chevrones y medidores."
+      },
+      {
+        "name": "state",
+        "value": ".15s",
+        "purpose": "Cambios de color, borde y escala de pulsación."
+      },
+      {
+        "name": "lift",
+        "value": ".25s",
+        "purpose": "Elevación y desplazamiento de la tarjeta."
+      },
+      {
+        "name": "preview-zoom",
+        "value": ".45s",
+        "purpose": "Escala 1.035 de la miniatura al hover."
+      },
+      {
+        "name": "progress-fill",
+        "value": ".5s",
+        "purpose": "Medidor de clasificación de puntos previos a nuevos; solo sin reducción de movimiento."
+      },
+      {
+        "name": "reduced-motion",
+        "value": "prefers-reduced-motion: reduce → 0s",
+        "purpose": "Anula transiciones y animaciones."
+      }
+    ],
+    "breakpoints": [
+      {
+        "name": "compact",
+        "value": "440px"
+      },
+      {
+        "name": "phone",
+        "value": "520px"
+      },
+      {
+        "name": "phone-wide",
+        "value": "600px"
+      },
+      {
+        "name": "header",
+        "value": "720px"
+      },
+      {
+        "name": "duel-stack",
+        "value": "760px"
+      },
+      {
+        "name": "lab-stack",
+        "value": "860px"
+      },
+      {
+        "name": "duel-dashboard",
+        "value": "920px"
+      }
+    ]
+  },
+  "components": [
+    {
+      "name": "Botón principal",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Acción principal: tinta con texto blanco, píldora de 44 px.",
+      "html": "<button class=\"ds-btn\">Entrar a un torneo</button>",
+      "css": ".ds-btn { display:inline-flex; min-height:44px; align-items:center; gap:8px; padding:10px 18px; border:1px solid #0d1726; border-radius:999px; background:#0d1726; color:#fff; font:600 .92rem/1.2 Geist, system-ui, sans-serif; cursor:pointer; transition:background-color .15s, border-color .15s, transform .15s cubic-bezier(.16,1,.3,1); } .ds-btn:hover { background:#24324a; border-color:#24324a; } .ds-btn:active { transform:scale(.98); } .ds-btn:focus-visible { outline:2px solid #2459d6; outline-offset:2px; }"
+    },
+    {
+      "name": "Botón secundario",
+      "kind": "button",
+      "refersTo": "button-secondary",
+      "description": "Acción secundaria: blanco con borde firme.",
+      "html": "<button class=\"ds-btn-secondary\">Ver todas</button>",
+      "css": ".ds-btn-secondary { display:inline-flex; min-height:44px; align-items:center; padding:10px 18px; border:1px solid #c9d0da; border-radius:999px; background:#fff; color:#0d1726; font:600 .92rem/1.2 Geist, system-ui, sans-serif; cursor:pointer; transition:border-color .15s; } .ds-btn-secondary:hover { border-color:#0d1726; } .ds-btn-secondary:focus-visible { outline:2px solid #2459d6; outline-offset:2px; }"
+    },
+    {
+      "name": "Botón de acento",
+      "kind": "button",
+      "refersTo": "button-accent",
+      "description": "Acción destacada en azul MateVI.",
+      "html": "<button class=\"ds-btn-accent\">Crear torneo</button>",
+      "css": ".ds-btn-accent { display:inline-flex; min-height:44px; align-items:center; padding:10px 18px; border:1px solid #2459d6; border-radius:999px; background:#2459d6; color:#fff; font:600 .92rem/1.2 Geist, system-ui, sans-serif; cursor:pointer; transition:background-color .15s; } .ds-btn-accent:hover { background:#1d4fc4; border-color:#1d4fc4; } .ds-btn-accent:focus-visible { outline:2px solid #2459d6; outline-offset:2px; }"
+    },
+    {
+      "name": "Navegación en píldora",
+      "kind": "nav",
+      "refersTo": "nav-link",
+      "description": "Cápsula blanca con enlaces en píldora; el actual en tinta.",
+      "html": "<nav class=\"ds-nav\"><a href=\"#\" aria-current=\"page\">Actividades</a><a href=\"#\">Math Duel</a><a href=\"#\">Resultados</a></nav>",
+      "css": ".ds-nav { display:inline-flex; gap:2px; padding:4px; border:1px solid #e2e6ec; border-radius:999px; background:#fff; font-family:Geist, system-ui, sans-serif; } .ds-nav a { display:inline-flex; min-height:36px; align-items:center; padding:0 14px; border-radius:999px; color:#536072; font-size:.9rem; font-weight:500; text-decoration:none; transition:background-color .15s, color .15s; } .ds-nav a:hover { background:#eef1f5; color:#0d1726; } .ds-nav a[aria-current=page] { background:#0d1726; color:#fff; } .ds-nav a:focus-visible { outline:2px solid #2459d6; outline-offset:2px; }"
+    },
+    {
+      "name": "Chips con conteo",
+      "kind": "chip",
+      "refersTo": "chip",
+      "description": "Filtros por materia con conteo tabular; el seleccionado en tinta.",
+      "html": "<div class=\"ds-chips\"><button class=\"ds-chip\" aria-pressed=\"true\">Todas <span>14</span></button><button class=\"ds-chip\" aria-pressed=\"false\">Cálculo <span>6</span></button></div>",
+      "css": ".ds-chips { display:flex; gap:8px; } .ds-chip { display:inline-flex; min-height:40px; align-items:center; gap:8px; padding:6px 8px 6px 16px; border:1px solid #e2e6ec; border-radius:999px; background:#fff; color:#0d1726; font:500 .92rem/1.2 Geist, system-ui, sans-serif; cursor:pointer; } .ds-chip:hover { border-color:#c9d0da; } .ds-chip span { min-width:24px; padding:1px 7px; border-radius:999px; background:#eef1f5; color:#536072; font-size:.8rem; font-variant-numeric:tabular-nums; } .ds-chip[aria-pressed=true] { border-color:#0d1726; background:#0d1726; color:#fff; } .ds-chip[aria-pressed=true] span { background:rgb(255 255 255 / .16); color:#fff; } .ds-chip:focus-visible { outline:2px solid #2459d6; outline-offset:2px; }"
+    },
+    {
+      "name": "Búsqueda con atajo",
+      "kind": "input",
+      "refersTo": "input",
+      "description": "Campo en píldora con lupa SVG y tecla / como pista.",
+      "html": "<label class=\"ds-search\"><svg viewBox=\"0 0 24 24\" width=\"18\" height=\"18\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"1.8\" stroke-linecap=\"round\"><circle cx=\"11\" cy=\"11\" r=\"7\"/><path d=\"M20 20l-3.5-3.5\"/></svg><input type=\"search\" placeholder=\"Buscar actividad\"><kbd>/</kbd></label>",
+      "css": ".ds-search { position:relative; display:block; width:320px; color:#536072; font-family:Geist, system-ui, sans-serif; } .ds-search svg { position:absolute; top:50%; left:14px; transform:translateY(-50%); } .ds-search input { width:100%; min-height:44px; padding:10px 40px; border:1px solid #e2e6ec; border-radius:999px; background:#fff; color:#0d1726; font:inherit; transition:border-color .15s, box-shadow .15s; } .ds-search input:focus-visible { border-color:#2459d6; outline:0; box-shadow:0 0 0 3px rgb(36 89 214 / .22); } .ds-search kbd { position:absolute; top:50%; right:12px; display:grid; width:22px; height:22px; place-items:center; border:1px solid #c9d0da; border-radius:6px; font:500 .78rem/1 Geist, system-ui, sans-serif; transform:translateY(-50%); } .ds-search:focus-within kbd { display:none; }"
+    },
+    {
+      "name": "Tarjeta de actividad",
+      "kind": "card",
+      "refersTo": "activity-card",
+      "description": "Miniatura SVG con tinte de materia, insignia, título, descripción y línea de metadatos.",
+      "html": "<a class=\"ds-card\" href=\"#\"><div class=\"ds-card-art\"><svg viewBox=\"0 0 320 200\" style=\"display:block;width:100%;height:100%\"><rect width=\"320\" height=\"200\" fill=\"#eaf1ff\"/><path d=\"M28 172H292M40 28V180\" stroke=\"#0d1726\" stroke-opacity=\".35\" stroke-width=\"1.5\"/><path d=\"M40 170Q160 170 292 36\" fill=\"none\" stroke=\"#2459d6\" stroke-width=\"3\"/><path d=\"M60 150L280 60\" stroke=\"#0d1726\" stroke-width=\"2\" stroke-dasharray=\"7 5\"/></svg><span class=\"ds-badge\">Piloto</span></div><div class=\"ds-card-body\"><h3>Recta tangente</h3><p>Observa cómo cambia la pendiente a lo largo de una curva.</p><p class=\"ds-meta\"><i></i>Cálculo · Simulador</p></div></a>",
+      "css": ".ds-card { display:flex; width:300px; flex-direction:column; overflow:hidden; border:1px solid #e2e6ec; border-radius:16px; background:#fff; color:#0d1726; font-family:Geist, system-ui, sans-serif; text-decoration:none; transition:border-color .2s, box-shadow .25s cubic-bezier(.16,1,.3,1), transform .25s cubic-bezier(.16,1,.3,1); } .ds-card:hover { border-color:#c9d0da; box-shadow:0 10px 28px -14px rgb(13 23 38 / .28); transform:translateY(-2px); } .ds-card:focus-visible { outline:2px solid #2459d6; outline-offset:3px; } .ds-card-art { position:relative; aspect-ratio:16/10; border-bottom:1px solid #e2e6ec; } .ds-badge { position:absolute; top:12px; left:12px; padding:3px 10px; border-radius:999px; background:#fff; box-shadow:0 1px 2px rgb(13 23 38 / .12); font-size:.78rem; font-weight:600; } .ds-card-body { display:grid; gap:6px; padding:16px 18px 18px; } .ds-card-body h3 { margin:0; font-size:1.08rem; font-weight:600; letter-spacing:-.025em; } .ds-card-body p { margin:0; color:#536072; font-size:.93rem; } .ds-meta { display:flex; align-items:center; gap:8px; padding-top:10px; font-size:.85rem !important; } .ds-meta i { width:8px; height:8px; border-radius:50%; background:#2459d6; }"
+    },
+    {
+      "name": "Control de simulador",
+      "kind": "custom",
+      "refersTo": "control-output",
+      "description": "Etiqueta con salida tabular en azul niebla, deslizador y lectura.",
+      "html": "<div class=\"ds-lab\"><div class=\"ds-row\"><label>δ (ancho en x)</label><output>0.35</output></div><input type=\"range\" min=\"0\" max=\"1\" step=\"0.01\" value=\"0.35\"><p class=\"ds-readout\">δ = 0.35<br>ε = 1.00</p></div>",
+      "css": ".ds-lab { display:grid; gap:8px; width:300px; padding:20px; border:1px solid #e2e6ec; border-radius:16px; background:#fff; color:#0d1726; font-family:Geist, system-ui, sans-serif; } .ds-row { display:flex; justify-content:space-between; align-items:baseline; font-weight:500; } .ds-row output { min-width:4.5ch; padding:1px 8px; border-radius:6px; background:#e8efff; color:#1d4fc4; font-size:.88rem; font-weight:600; font-variant-numeric:tabular-nums; text-align:center; } .ds-lab input { width:100%; accent-color:#2459d6; } .ds-lab input:focus-visible { outline:2px solid #2459d6; } .ds-readout { margin:0; padding:12px 14px; border-radius:12px; background:#eef1f5; font-size:.94rem; line-height:1.7; font-variant-numeric:tabular-nums; }"
+    },
+    {
+      "name": "Fase y reloj de ronda",
+      "kind": "custom",
+      "refersTo": "clock",
+      "description": "Píldora de fase en azul niebla y reloj tinta tabular de Math Duel.",
+      "html": "<div class=\"ds-room\"><span class=\"ds-phase\">Ronda 3 de 8</span><span class=\"ds-clock\">0:42</span></div>",
+      "css": ".ds-room { display:grid; justify-items:start; gap:16px; font-family:Geist, system-ui, sans-serif; } .ds-phase { display:inline-flex; align-items:center; gap:8px; padding:4px 12px; border-radius:999px; background:#e8efff; color:#1d4fc4; font-size:.88rem; font-weight:600; } .ds-phase::before { content:''; width:7px; height:7px; border-radius:50%; background:currentColor; } .ds-clock { min-width:4.5ch; padding:6px 20px; border-radius:12px; background:#0d1726; color:#fff; font-size:3rem; font-weight:700; font-variant-numeric:tabular-nums; letter-spacing:-.02em; line-height:1.1; text-align:center; }"
+    },
+    {
+      "name": "Medidor de progreso",
+      "kind": "custom",
+      "description": "Fila de clasificación con puntos y medidor en píldora.",
+      "html": "<div class=\"ds-progress\"><div><strong>Ana</strong><span>3.50 pts</span></div><div class=\"ds-meter\"><span style=\"width:70%\"></span></div></div>",
+      "css": ".ds-progress { width:300px; font-family:Geist, system-ui, sans-serif; color:#0d1726; } .ds-progress > div:first-child { display:flex; justify-content:space-between; align-items:baseline; } .ds-progress strong { font-weight:600; } .ds-progress span { color:#1d4fc4; font-size:.88rem; font-weight:600; font-variant-numeric:tabular-nums; } .ds-meter { height:10px; margin-top:6px; overflow:hidden; border-radius:999px; background:#eef1f5; } .ds-meter span { display:block; height:100%; border-radius:inherit; background:#2459d6; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "La galería clara",
+    "overview": "**Creative North Star: \"La galería clara\"**\n\nMateVI es una biblioteca luminosa de actividades: fondo gris azulado muy claro, superficies blancas con borde de 1 px y esquinas de 16 px, y una sola familia tipográfica (Geist) con numerales tabulares. Cada actividad se reconoce por su propia gráfica matemática, dibujada en SVG sobre el tinte pálido de su materia. La interfaz se aparta para que lo único con color sea la matemática y la acción.\n\nLa densidad es de herramienta de clase: todo el catálogo visible sin acordeones, filtros en chips con conteo y búsqueda con atajo de teclado. El negro tinta marca lo seleccionado y la acción principal; el azul MateVI es el único acento de acción secundaria, foco y selección en formularios. La profundidad es casi plana: borde a reposo y una sombra difusa solo al pasar el cursor sobre una tarjeta.\n\nEste sistema sustituye por completo al mundo neobrutalista anterior (sombras desplazadas duras, contornos gruesos, tipografía de cartel, catálogo en acordeones). Nada de ese vocabulario se reutiliza.",
+    "keyCharacteristics": [
+      "Superficies blancas sobre gris claro, borde de 1 px, radios de 8, 12 y 16 px y píldoras.",
+      "Una familia: Geist, pesos 400 a 700, numerales tabulares en toda cifra.",
+      "Tinta para lo principal y lo seleccionado; azul MateVI para acento, foco y progreso.",
+      "Cuatro tintes de materia (Cálculo, Álgebra y trigonometría, Estadística, Juegos) que solo viven en miniaturas, iconos y puntos.",
+      "Miniaturas SVG dibujadas que muestran el contenido real de cada actividad."
+    ],
+    "rules": [
+      {
+        "name": "La Regla de la Tinta Seleccionada",
+        "body": "Lo seleccionado (chip, enlace de navegación actual, modo de resultados) se pinta en tinta con texto blanco, no en azul. El azul queda para acento, foco y progreso.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regla del Tinte Confinado",
+        "body": "Los tintes de materia solo aparecen en miniaturas, marcas de icono y el punto de materia de la línea de metadatos. Nunca tiñen paneles, botones o fondos de página.",
+        "section": "colors"
+      },
+      {
+        "name": "La Regla de una Familia",
+        "body": "Toda la interfaz compartida usa Geist. No se agrega fuente de display, serif ni monoespaciada para dar carácter.",
+        "section": "typography"
+      },
+      {
+        "name": "La Regla de las Cifras Alineadas",
+        "body": "Todo número que cambia o se compara (conteos, salidas de control, relojes, puntos, tablas, métricas) usa numerales tabulares, y las estadísticas se muestran con dos decimales.",
+        "section": "typography"
+      },
+      {
+        "name": "La Regla del Reposo Plano",
+        "body": "A reposo nada tiene sombra salvo la insignia sobre la miniatura. La elevación es una respuesta al cursor, no decoración.",
+        "section": "elevation"
+      }
+    ],
+    "dos": [
+      "Do usa los tokens de `assets/site.css` (`var(--ink)`, `var(--accent)`, `var(--radius-lg)`…) en vez de valores literales.",
+      "Do marca lo seleccionado en tinta con texto blanco y deja el azul MateVI para acento, foco y progreso.",
+      "Do da a cada actividad nueva una miniatura SVG dibujada con su tinte de materia, mostrando su contenido real.",
+      "Do usa numerales tabulares en toda cifra y muestra estadísticas con dos decimales.",
+      "Do dibuja los iconos como SVG de trazo con `currentColor` y `aria-hidden=\"true\"`.",
+      "Do mantén superficies blancas con borde de 1 px y radios de 16, 12 u 8 px; píldora para lo pulsable.",
+      "Do incluye migas y el encabezado compartido en toda página interior."
+    ],
+    "donts": [
+      "Don't uses sombras desplazadas duras, contornos gruesos de tinta ni fondos de cuadrícula de tablero; pertenecen al mundo neobrutalista reemplazado.",
+      "Don't escondas el catálogo detrás de acordeones; todas las actividades se ven de inmediato.",
+      "Don't uses glifos, emojis ni caracteres tipográficos como iconos.",
+      "Don't agregues otra familia tipográfica; Geist es la única.",
+      "Don't pongas etiquetas sobre los títulos (eyebrows o kickers) en mayúsculas espaciadas.",
+      "Don't uses las líneas de Álgebra o Estadística como color de texto; no alcanzan 4.5:1.",
+      "Don't tiñas paneles, botones o fondos con los tintes de materia."
+    ]
+  }
+}

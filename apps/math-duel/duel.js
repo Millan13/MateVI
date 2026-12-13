@@ -11,7 +11,7 @@ const sharedStorageKey = "matevi.math-duel.room-entry";
 const phases = { lobby: "Sala de espera", ready: "Preparación", running: "Ronda en curso",
   results: "Resultados de la ronda", finished: "Torneo finalizado" };
 const score = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const awardScore = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 });
+const awardScore = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let session;
 let state;
 let busy = false;
@@ -413,7 +413,10 @@ function renderRoster(data) {
     else status.push("Sin conexión reciente");
     if (!player.absent && data.phase === "ready") status.push(player.ready ? "Listo" : "Por preparar");
     if (!player.absent && data.phase === "running") status.push(player.answered ? "Respondió" : "Pendiente");
-    row.append(name, element("span", status.join(" · ")));
+    const statusText = element("span", status.join(" · "));
+    statusText.className = "roster-status";
+    statusText.dataset.state = player.absent ? "absent" : player.online ? "online" : "offline";
+    row.append(name, statusText);
     if (data.phase === "lobby") {
       row.append(button(player.absent ? "Marcar presente" : "Marcar ausente",
         () => requestAction("absent", player.id), false, "secondary"));
@@ -565,6 +568,7 @@ function render() {
   const canStart = active.length > 1 && active.every((player) => player.ready && player.online);
   const canAnswer = data.phase === "running" && Boolean(match) && !me?.absent;
   $("room-title").textContent = data.title;
+  $("room").classList.toggle("teacher-view", Boolean(data.admin));
   $("invite-panel").hidden = !data.admin || data.phase !== "lobby";
   $("round-title").textContent = data.phase === "results" ? "Resultado de la ronda"
     : data.phase === "lobby" ? "Antes de empezar" : "Ronda";
@@ -581,7 +585,12 @@ function render() {
     message = data.admin ? "Espera a que todos los participantes estén conectados y listos."
       : "Confirma que estás listo para comenzar.";
   }
-  if (data.phase === "running") message = data.question ? "Resuelve el ejercicio." : "La ronda está por comenzar.";
+  if (data.phase === "running") {
+    const answered = active.filter((player) => player.answered).length;
+    message = !data.question ? "La ronda está por comenzar."
+      : data.admin ? `Los alumnos responden en su celular. ${answered} de ${active.length} ${active.length === 1 ? "respuesta" : "respuestas"}.`
+      : "Resuelve el ejercicio.";
+  }
   if (data.phase === "results") message = "La ronda terminó.";
   if (data.phase === "finished") message = data.admin ? "El torneo terminó." : "Consulta la clasificación final.";
   if (me?.absent) message = "Estás registrado como ausente.";
@@ -638,7 +647,10 @@ function render() {
 
   $("admin-panel").hidden = !data.admin;
   if (data.admin) {
-    $("attendance").textContent = `${active.length} presentes · ${active.filter((player) => player.online).length} conectados · ${data.players.length - active.length} ausentes`;
+    const online = active.filter((player) => player.online).length;
+    const absent = data.players.length - active.length;
+    const plural = (count, singular, many) => `${count} ${count === 1 ? singular : many}`;
+    $("attendance").textContent = `${plural(active.length, "presente", "presentes")} · ${plural(online, "conectado", "conectados")} · ${plural(absent, "ausente", "ausentes")}`;
     refreshSection("roster", [data.phase, data.players.map(({ id, name, absent, online, ready, token, answered }) =>
       [id, name, absent, online, ready, token, answered])], () => renderRoster(data));
   }

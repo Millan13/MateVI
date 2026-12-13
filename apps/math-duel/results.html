@@ -5,13 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Resultados de Math Duel | MateVI</title>
-  <link rel="stylesheet" href="../../assets/site.css?v=logo-mm-1">
-  <link rel="stylesheet" href="./duel.css?v=analisis-1">
-  <link rel="stylesheet" href="./report.css?v=analisis-1">
-  <link rel="stylesheet" href="./history.css?v=alumno-1">
+  <link rel="stylesheet" href="../../assets/site.css?v=galeria-1">
+  <link rel="stylesheet" href="./duel.css?v=galeria-1">
+  <link rel="stylesheet" href="./report.css?v=galeria-1">
+  <link rel="stylesheet" href="./history.css?v=galeria-1">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex-swap.min.css" integrity="sha384-/YlNbK67U4WeyjZpwGJd2C4H3Lm8gq0m47PFlrmuKj9TDQzW6HbfSbWI6gpHx2ol" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <script defer src="../../assets/plot.js"></script>
+  <script defer src="../../assets/plot.js?v=galeria-1"></script>
   <script type="module" src="./history.js?v=alumno-1"></script>
 </head>
 <body>
@@ -19,20 +19,29 @@
   <header class="site-header">
     <div class="site-header-inner">
       <a class="wordmark" href="../../" aria-label="MateVI, inicio">
-        <img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="38" height="38" alt="">
+        <img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="34" height="34" alt="">
         <span>MateVI</span>
       </a>
       <nav class="site-nav" aria-label="Principal">
-        <a href="./?view=teacher">Crear torneo</a>
-        <a href="../../#juegos">← Juegos</a>
+        <a href="../../">Actividades</a>
+        <a href="./?view=teacher">Math Duel</a>
+        <a href="./results.html" aria-current="page">Resultados</a>
       </nav>
+      <div class="header-action"></div>
     </div>
   </header>
   <main id="contenido" class="duel history">
-    <div class="history-heading">
+    <nav class="breadcrumb" aria-label="Ruta">
+      <ol>
+        <li><a href="../../">Inicio</a></li>
+        <li><a href="./?view=teacher">Math Duel</a></li>
+        <li><span aria-current="page">Resultados</span></li>
+      </ol>
+    </nav>
+    <div class="page-head history-heading">
       <div>
         <h1>Resultados</h1>
-        <p>Consulta el desempeño por torneo, tema y alumno en Math Duel.</p>
+        <p class="page-lede">Desempeño por torneo, tema y alumno en Math Duel.</p>
       </div>
       <button id="history-logout" type="button" class="secondary" hidden>Cerrar resultados</button>
     </div>
@@ -142,7 +151,7 @@
     </div>
     <section id="history-game" class="report-panel" aria-labelledby="history-game-title" hidden>
       <div class="report-heading">
-        <button id="history-back" type="button" class="secondary">← Volver a resultados</button>
+        <button id="history-back" type="button" class="secondary"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M11 6l-6 6 6 6"/></svg> Volver a resultados</button>
         <h2 id="history-game-title" tabindex="-1"></h2>
         <p id="history-game-description"></p>
       </div>

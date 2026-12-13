@@ -1,0 +1,23 @@
+{
+  "detector": {
+    "ignoreRules": [],
+    "ignoreFiles": [],
+    "ignoreValues": [
+      {
+        "rule": "overused-font",
+        "value": "geist",
+        "createdAt": "2026-12-12T23:52:51.190Z",
+        "reason": "Claude decided: Operate surface (catálogo y herramienta de clase); workhorse UI face matching the HorizonX-inspired gallery the user chose; one family with tabular numerals"
+      },
+      {
+        "rule": "broken-image",
+        "value": "*",
+        "files": [
+          "apps/math-duel/index.html"
+        ],
+        "createdAt": "2026-12-12T23:52:51.206Z",
+        "reason": "Claude decided: #room-qr is hidden and gets its src only after the teacher generates the QR"
+      }
+    ]
+  }
+}

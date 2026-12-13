@@ -35,7 +35,11 @@ Nunca publicar configuraciones docentes, nombres de alumnos, tokens privados ni 
 
 ## Extensión
 
-Crear apps/<slug>/index.html y README.md, registrar la aplicación en assets/catalog.js y probar localmente.
+Crear apps/<slug>/index.html y README.md y registrar la aplicación en assets/catalog.js con su materia (`subject`) y su miniatura (`art`). Dibujar la miniatura en assets/previews.js. Los simuladores usan la plantilla de los existentes (migas, descripción, panel de controles con `<output>` y lienzo). Probar localmente.
+
+## Diseño
+
+El sistema visual vive en [DESIGN.md](DESIGN.md) y en [site.css](assets/site.css). La información de producto está en [PRODUCT.md](PRODUCT.md).
 
 ## Contexto del proyecto
 

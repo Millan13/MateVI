@@ -5,114 +5,141 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Math Duel | MateVI</title>
-  <link rel="stylesheet" href="../../assets/site.css?v=logo-mm-1">
-  <link rel="stylesheet" href="./duel.css?v=analisis-1">
-  <link rel="stylesheet" href="./report.css?v=analisis-1">
+  <link rel="stylesheet" href="../../assets/site.css?v=galeria-1">
+  <link rel="stylesheet" href="./duel.css?v=galeria-1">
+  <link rel="stylesheet" href="./report.css?v=galeria-1">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex-swap.min.css" integrity="sha384-/YlNbK67U4WeyjZpwGJd2C4H3Lm8gq0m47PFlrmuKj9TDQzW6HbfSbWI6gpHx2ol" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
-  <script defer src="../../assets/plot.js"></script>
-  <script type="module" src="./duel.js?v=historial-1"></script>
+  <script defer src="../../assets/plot.js?v=galeria-1"></script>
+  <script type="module" src="./duel.js?v=galeria-1"></script>
 </head>
 <body>
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
     <div class="site-header-inner">
       <a class="wordmark" href="../../" aria-label="MateVI, inicio">
-        <img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="38" height="38" alt="">
+        <img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="34" height="34" alt="">
         <span>MateVI</span>
       </a>
       <nav class="site-nav" aria-label="Principal">
+        <a href="../../">Actividades</a>
+        <a href="./" aria-current="page">Math Duel</a>
         <a id="history-link" href="./results.html">Resultados</a>
-        <a href="../../#juegos">← Juegos</a>
       </nav>
+      <div class="header-action"></div>
     </div>
   </header>
   <main id="contenido" class="duel">
     <p id="notice" role="status" hidden></p>
     <div id="entry">
-      <div class="duel-intro">
-        <h1>Math Duel</h1>
-        <p>Resuelve ejercicios en duelos uno contra uno.</p>
+      <nav class="breadcrumb" aria-label="Ruta">
+        <ol>
+          <li><a href="../../">Inicio</a></li>
+          <li><a href="../../#juegos">Juegos</a></li>
+          <li><span aria-current="page">Math Duel</span></li>
+        </ol>
+      </nav>
+      <div class="page-head duel-intro">
+        <div>
+          <h1>Math Duel</h1>
+          <p class="page-lede">Duelos uno contra uno: resuelve en papel y responde desde tu celular. El primer acierto vale 1 punto y el segundo, 0.50.</p>
+        </div>
       </div>
       <div class="duel-entry-grid">
-        <section id="player-entry" class="panel player-entry">
-          <span class="player-mark" aria-hidden="true">1:1</span>
-          <h2>Entrar a un torneo</h2>
-          <p>Escanea el QR del docente o pega aquí el enlace de la sala.</p>
+        <section id="player-entry" class="panel player-entry" aria-labelledby="player-entry-title">
+          <div class="entry-heading">
+            <span class="entry-mark tone-juegos" aria-hidden="true">
+              <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>
+            </span>
+            <h2 id="player-entry-title">Entrar a un torneo</h2>
+          </div>
+          <p>Escanea el QR que proyecta tu docente. Si te compartieron un enlace, pégalo aquí.</p>
           <form id="join-form" method="post">
             <div class="field">
               <label for="invite">Enlace de acceso</label>
-              <input id="invite" name="invite" type="url" required autocomplete="off" spellcheck="false">
+              <input id="invite" name="invite" type="url" required autocomplete="off" spellcheck="false" placeholder="https://…">
             </div>
-            <button disabled>Entrar <span aria-hidden="true">→</span></button>
+            <button disabled>Entrar <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
           </form>
         </section>
-        <section id="teacher-entry" class="panel teacher-entry">
-          <h2>Crear torneo</h2>
+        <section id="teacher-entry" class="panel teacher-entry" aria-labelledby="teacher-entry-title">
+          <h2 id="teacher-entry-title">Crear torneo</h2>
+          <p class="panel-lede">Para docentes. Al crearlo verás el QR de la sala y la lista de asistencia.</p>
           <form id="create-form" method="post">
-            <div class="field">
-              <label for="title">Nombre del torneo</label>
-              <input id="title" name="title" placeholder="Práctica de matemáticas" required maxlength="120">
-            </div>
-            <div class="field">
-              <label for="setup">Clave docente</label>
-              <input id="setup" name="setup" type="password" required autocomplete="off">
-              <details class="setup-help">
-                <summary>¿Dónde encuentro la clave docente?</summary>
-                <p>Consulta la columna <code>token</code> de <code>math_duel.setup_secret</code> en Supabase.</p>
-              </details>
-            </div>
-            <div class="field">
-              <label for="class-group">Grupo precargado (opcional)</label>
-              <div class="field-with-action">
-                <select id="class-group">
-                  <option value="">Elige un grupo</option>
-                  <option value="4010">4010</option>
-                  <option value="4020">4020</option>
-                  <option value="4030">4030</option>
-                  <option value="6010">6010</option>
-                  <option value="6040">6040</option>
-                </select>
-                <button id="load-roster" class="secondary" type="button" disabled>Cargar lista</button>
+            <fieldset class="form-step">
+              <legend>Torneo</legend>
+              <div class="field">
+                <label for="title">Nombre del torneo</label>
+                <input id="title" name="title" placeholder="Práctica de matemáticas" required maxlength="120">
               </div>
-              <p id="roster-status" class="field-help" role="status" hidden></p>
-            </div>
-            <div class="field">
-              <label for="players">Participantes (uno por línea)</label>
-              <textarea id="players" name="players" rows="3" required></textarea>
-            </div>
-            <div class="field">
-              <label for="rounds">Número de rondas</label>
-              <div class="field-with-action">
-                <input id="rounds" name="rounds" type="number" min="1" step="1" inputmode="numeric" aria-describedby="rounds-help" disabled>
-                <button id="reset-rounds" class="secondary" type="button" disabled>Usar máximo</button>
+              <div class="field">
+                <label for="setup">Clave docente</label>
+                <input id="setup" name="setup" type="password" required autocomplete="off">
+                <details class="setup-help">
+                  <summary>¿Dónde encuentro la clave docente?</summary>
+                  <p>Consulta la columna <code>token</code> de <code>math_duel.setup_secret</code> en Supabase.</p>
+                </details>
               </div>
-              <p id="rounds-help" class="field-help"></p>
-            </div>
-            <div class="field">
-              <label for="bank-source">Banco de ejercicios</label>
-              <select id="bank-source" name="bankSource">
-                <option value="topics">Elegir temas por grado</option>
-                <option value="custom">Subir mi propio banco (JSON)</option>
-              </select>
-            </div>
-            <fieldset id="topic-bank" class="topic-bank">
-              <legend>Temas del torneo</legend>
-              <div class="topic-bank-heading">
-                <label class="topic-check" for="all-topics">
-                  <input id="all-topics" type="checkbox">
-                  <span>Seleccionar todos</span>
-                </label>
-                <span id="topic-count" role="status"></span>
-              </div>
-              <div id="topic-groups"></div>
-              <p id="topic-limit" class="topic-limit" role="status" hidden></p>
             </fieldset>
-            <div id="custom-bank" class="field" hidden>
-              <label for="bank">Archivo del banco (JSON)</label>
-              <input id="bank" name="bank" type="file" accept=".json,application/json" disabled>
+            <fieldset class="form-step">
+              <legend>Participantes</legend>
+              <div class="field">
+                <label for="class-group">Grupo precargado <span class="optional">(opcional)</span></label>
+                <div class="field-with-action">
+                  <select id="class-group">
+                    <option value="">Elige un grupo</option>
+                    <option value="4010">4010</option>
+                    <option value="4020">4020</option>
+                    <option value="4030">4030</option>
+                    <option value="6010">6010</option>
+                    <option value="6040">6040</option>
+                  </select>
+                  <button id="load-roster" class="secondary" type="button" disabled>Cargar lista</button>
+                </div>
+                <p id="roster-status" class="field-help" role="status" hidden></p>
+              </div>
+              <div class="field">
+                <label for="players">Participantes <span class="optional">(uno por línea)</span></label>
+                <textarea id="players" name="players" rows="4" required></textarea>
+              </div>
+              <div class="field">
+                <label for="rounds">Número de rondas</label>
+                <div class="field-with-action">
+                  <input id="rounds" name="rounds" type="number" min="1" step="1" inputmode="numeric" aria-describedby="rounds-help" disabled>
+                  <button id="reset-rounds" class="secondary" type="button" disabled>Usar máximo</button>
+                </div>
+                <p id="rounds-help" class="field-help"></p>
+              </div>
+            </fieldset>
+            <fieldset class="form-step">
+              <legend>Ejercicios</legend>
+              <div class="field">
+                <label for="bank-source">Banco de ejercicios</label>
+                <select id="bank-source" name="bankSource">
+                  <option value="topics">Elegir temas por grado</option>
+                  <option value="custom">Subir mi propio banco (JSON)</option>
+                </select>
+              </div>
+              <fieldset id="topic-bank" class="topic-bank">
+                <legend>Temas del torneo</legend>
+                <div class="topic-bank-heading">
+                  <label class="topic-check" for="all-topics">
+                    <input id="all-topics" type="checkbox">
+                    <span>Seleccionar todos</span>
+                  </label>
+                  <span id="topic-count" role="status"></span>
+                </div>
+                <div id="topic-groups"></div>
+                <p id="topic-limit" class="topic-limit" role="status" hidden></p>
+              </fieldset>
+              <div id="custom-bank" class="field" hidden>
+                <label for="bank">Archivo del banco (JSON)</label>
+                <input id="bank" name="bank" type="file" accept=".json,application/json" disabled>
+              </div>
+            </fieldset>
+            <div class="form-submit">
+              <button id="create-tournament" class="btn-accent" type="submit" disabled><span id="create-label">Crear torneo</span> <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
             </div>
-            <button id="create-tournament" type="submit" disabled><span id="create-label">Crear torneo</span> <span aria-hidden="true">→</span></button>
           </form>
         </section>
       </div>
@@ -140,7 +167,7 @@
           <h1 id="room-title"></h1>
           <p id="phase"></p>
         </div>
-        <button id="leave" type="button" class="secondary">Cerrar sesión</button>
+        <button id="leave" type="button" class="secondary">Salir de la sala</button>
       </div>
       <p id="connection" role="status" hidden></p>
       <section id="report-panel" class="report-panel" hidden aria-labelledby="report-title">
@@ -173,7 +200,7 @@
       </div>
       <section id="invite-panel" class="panel" hidden aria-labelledby="qr-title">
         <h2 id="qr-title">Acceso para estudiantes</h2>
-        <p>Pide al grupo que escanee el QR y seleccione su nombre.</p>
+        <p class="panel-lede">Proyecta el QR. Cada alumno lo escanea y elige su nombre de la lista.</p>
         <div id="room-invite" class="room-invite" hidden>
           <img id="room-qr" width="280" height="280" alt="Código QR del enlace de acceso para estudiantes" hidden>
           <div class="room-invite-links">
@@ -184,8 +211,8 @@
         </div>
         <button id="show-room-invite" type="button">Mostrar QR de la sala</button>
       </section>
-      <section id="admin-panel" class="panel" hidden>
-        <h2>Participantes</h2>
+      <section id="admin-panel" class="panel" hidden aria-labelledby="admin-title">
+        <h2 id="admin-title">Participantes</h2>
         <p id="attendance"></p>
         <div id="roster"></div>
       </section>
