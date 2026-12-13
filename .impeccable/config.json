@@ -17,6 +17,33 @@
         ],
         "createdAt": "2026-12-12T23:52:51.206Z",
         "reason": "Claude decided: #room-qr is hidden and gets its src only after the teacher generates the QR"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "roboto",
+        "files": [
+          "apps/derivada-newton/index.html"
+        ],
+        "createdAt": "2026-12-13T00:00:55.845Z",
+        "reason": "user confirmed scope: Secante→Tangente keeps its own interior styles in this pass"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "sfmono-regular",
+        "files": [
+          "apps/derivada-newton/index.html"
+        ],
+        "createdAt": "2026-12-13T00:00:55.860Z",
+        "reason": "user confirmed scope: Secante→Tangente keeps its own interior styles in this pass"
+      },
+      {
+        "rule": "design-system-font",
+        "value": "times new roman",
+        "files": [
+          "apps/derivada-newton/index.html"
+        ],
+        "createdAt": "2026-12-13T00:00:55.874Z",
+        "reason": "user confirmed scope: Secante→Tangente keeps its own interior styles in this pass"
       }
     ]
   }
