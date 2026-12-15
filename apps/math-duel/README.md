@@ -48,9 +48,16 @@ El historial individual reúne los registros por nombre y grupo, normalizando es
 
 ## Bancos de ejercicios
 
-**Elegir temas por grado** ofrece 5,616 variantes en 78 familias, repartidas en los 23 temas del [catálogo escolar](./topics.js). Combina respuesta entera y opción múltiple, con cuadros para áreas sombreadas y gráficas para la clasificación de funciones. Los ejercicios tienen entre 45 y 120 segundos. Cada bloque completo de cinco rondas incluye un reto si alguno de los temas programados en ese bloque tiene reactivos de reto.
+**Elegir temas por grado** ofrece 6,264 variantes en 87 familias, repartidas en los 24 temas del [catálogo escolar](./topics.js). Combina respuesta entera y opción múltiple, con cuadros para áreas sombreadas y gráficas para la clasificación de funciones. Los ejercicios tienen entre 45 y 120 segundos. Cada bloque completo de cinco rondas incluye un reto si alguno de los temas programados en ese bloque tiene reactivos de reto.
 
 Supabase baraja los temas elegidos y recorre esa lista antes de volver al primer tema. Si se necesitan menos rondas que temas, se usa un subconjunto sorteado. Cada tema puede usarse por sí solo en un torneo de hasta 60 participantes y los enunciados son distintos dentro de la selección de cada torneo.
+
+**Derivadas inmediatas** (6.º grado) reúne lo que el grupo ya trabaja: derivar monomios y sumas de monomios con la fórmula de la potencia. Tiene 9 familias y 648 variantes:
+- Copias de `derivada_en_punto`, `derivada_polinomio` y `pendiente_de_tangente`, que solo usan la fórmula.
+- `derivada_lineal` (45 s), `derivada_monomio` con exponentes de 3 a 10 (50 s), `derivada_monomio_en_punto` (60 s) y `derivada_suma_monomios` (70 s).
+- Retos: `derivada_exponente_negativo` (90 s) y `pendiente_tangente_cubica` (95 s).
+
+Las reglas del producto y de la cadena siguen en el tema **Derivada**. El banco escolar no incluye límites por definición (épsilon–delta) ni la derivada por definición. Ese subtema solo existía en el banco anterior «Banco MateVI». [Migración de derivadas inmediatas](../../supabase/migrations/20261215045934_math_duel_immediate_derivatives.sql).
 
 Selecciona **Subir mi propio banco (JSON)** para usar tus ejercicios.
 
@@ -65,7 +72,7 @@ Ejemplo mínimo con dos formatos y ejercicios ficticios
 ]
 ```
 
-Escribe enunciados y opciones en LaTeX sin delimitadores. Para una opción de texto puedes usar `\text{...}`. En el formato `choice`, `answer` coincide exactamente con una opción. En `integer`, se aceptan hasta 12 dígitos con signo opcional, incluido cero. El banco también admite `subject`, `topic`, `subtopic`, `difficulty` y `skills` como metadatos visibles durante la ronda. Guarda los bancos reales fuera del repositorio y de cualquier sitio público.
+Escribe enunciados y opciones en LaTeX sin delimitadores. Para una opción de texto puedes usar `\text{...}`. En el enunciado, las filas de un `gathered` exterior y los `\text{...}` de primer nivel se muestran como texto que se ajusta al ancho del celular; las fórmulas se dibujan con KaTeX en estilo `\displaystyle`. Todo `\lim_` se dibuja como `\lim\limits_`, así la tendencia queda debajo de «lím» también en las opciones en línea. En el formato `choice`, `answer` coincide exactamente con una opción. En `integer`, se aceptan hasta 12 dígitos con signo opcional, incluido cero. El banco también admite `subject`, `topic`, `subtopic`, `difficulty` y `skills` como metadatos visibles durante la ronda. Guarda los bancos reales fuera del repositorio y de cualquier sitio público.
 
 ### Consultar el banco como docente
 
@@ -118,5 +125,25 @@ Las [definiciones SQL recuperadas](../../docs/math-duel-rpc.sql) documentan las 
 - Para el reporte final se verificaron la restricción al docente y al torneo finalizado, el recuento de aciertos con 1.00 y 0.50 puntos, los errores, las faltas de respuesta y el tratamiento de rondas sin tiempo registrado. Se verificó un calendario de 60 alumnos y 59 rondas. En Chrome se probaron desde el portal los indicadores, el filtro por tema, el detalle de los reactivos y el acceso desde el enlace del mismo torneo.
 - Para el historial se verificaron en Supabase el aislamiento entre claves docentes, la recuperación de torneos finalizados anteriores y los recuentos por subtema y oportunidad. En Chrome se probaron desde el portal los filtros por grupo y subtema, el cálculo del cambio entre torneos, el acceso a un reporte individual y el cierre de la vista docente.
 - Para el historial por alumno se verificaron variaciones de espacios y mayúsculas, nombres iguales en grupos distintos, aislamiento entre docentes, alumnos ausentes y rondas sin respuesta. En Chrome se verificaron en escritorio y móvil los filtros, el progreso por subtema, las rondas del alumno y la navegación al reporte general del torneo.
+- Para el rediseño de galería clara (rama `rediseno-galeria-clara`) se revisaron en Chrome headless, con una API simulada local que no toca Supabase, la entrada general y las vistas `?view=student` y `?view=teacher`, la sala de espera, la ronda en curso del docente y del alumno, y los resultados de ronda en 1440 px y 390 px. Se conservaron todos los identificadores que usa `duel.js`; el único cambio de lógica agrega `data-state` al estado de conexión de cada participante para mostrar un indicador de color.
+- Rediseño «Porcelana y bisel» (2026-12-13, rama `feature/math-quest`):
+  - Portada del juego con tarjeta de título, un escenario de ejemplo (ronda con primer y segundo acierto), reglas y pasos. La ronda vive en un escenario violeta oscuro con el reloj arriba a la derecha y la hoja de respuesta blanca.
+  - Al terminar el torneo, la clasificación final aparece arriba del análisis. El análisis y Resultados ya no usan tarjetas anidadas: secciones separadas por filetes y métricas en mosaicos grises.
+  - Se conservaron todos los identificadores. El único cambio en `duel.js` agrega `data-phase` a `#room` para el acomodo del final.
+- Corrida completa en Chrome sin interfaz contra un servidor simulado local que reproduce las RPC `md_*` de las migraciones (no toca Supabase):
+  - El docente crea el torneo del grupo 4010 y marca un ausente; 4 alumnos entran por el QR de la sala y una quinta pantalla comprueba que la sala llena no ofrece nombres ocupados ni ausentes.
+  - 3 rondas con primer acierto, segundo acierto, error y una falta de respuesta (cierre por tiempo); final, análisis y Resultados por torneo y por alumno.
+  - **13 de 13 comprobaciones pasaron**, sin errores de consola. La clasificación final coincide entre el docente, los 4 alumnos y los puntos calculados en el servidor. Prueba de API del mismo servidor: 26 de 26.
+- Rediseño «Marea» (2026-12-14, rama `feature/math-quest`):
+  - Estilos compartidos en `assets/games.css` (`body.game`): hielo, tinta marino, azul eléctrico, cielo y oro. La ronda vive en un escenario azul con reloj y barra de tiempo (se pone en alerta a los 10 s), tarjeta «tú vs rival» con iniciales y puntos, o «Reto individual» si toca descanso.
+  - Bajo el botón de envío se recuerdan los puntos: 1 primer acierto, 0.50 segundo acierto, o 1 punto en el reto individual.
+  - Corrección: al abrir una sala, `closeRoom` borraba el número del reloj y la ronda no se mostraba. Ahora limpia `#clock-num` y `#versus`.
+  - Los recursos llevan `?v=marea-2` para que los celulares no usen una copia vieja.
+- Simulación del grupo 6010 (2026-12-14) en Chrome sin interfaz contra el servidor simulado local, con la lista real de 21 alumnos y un banco real de 21 reactivos generado por `build_topic_bank` (no toca el historial de Supabase):
+  - 12 temas: 9 de 6.º (evaluación, composición, dominio y rango, clasificación gráfica, límites por evaluación, indeterminados y al infinito, continuidad y derivadas inmediatas) y 3 de 4.º (factorización, productos notables y leyes de exponentes). 15 de las 21 rondas son de 6.º.
+  - 2 alumnos juegan en celulares de 390 px y 19 por RPC con distintos niveles de acierto y algunas faltas de respuesta.
+  - **15 de 15 comprobaciones pasaron**: 21 rondas jugadas, la tendencia del límite aparece debajo de «lím», solo hay puntos 1, 0.50 o 0, cada alumno tiene exactamente un reto individual y el análisis final carga.
+  - Los temas elegidos se reparten por igual, así que con 12 temas solo unas 2 rondas son de derivadas. Para darles más peso, elige menos temas.
+  - Prueba del flujo general (4010, 4 alumnos y 3 rondas) tras el rediseño: 13 de 13.
 - Antes de usar estudiantes reales, endurecer las RPC con una migración versionada. Validar el banco también en el servidor, limitar el estado que recibe cada rol y publicar los puntos únicamente al cerrar la ronda. Hoy el estado devuelve los nombres y los puntos acumulados a todo participante autenticado, incluso durante la ronda. Incluir el identificador de ronda en los envíos para distinguir una solicitud demorada y devolver un error explícito al ejecutar una acción en una fase o con un rol incorrecto.
 - Después, incorporar el proyector con credencial de solo lectura, Realtime y Presence y exportación CSV. Validar la reconexión, el vencimiento, los envíos concurrentes y una prueba de aula con unos 25 dispositivos.

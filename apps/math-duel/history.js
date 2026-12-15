@@ -1,8 +1,8 @@
 import { isConnectionError, rpcWithRetry } from "./rpc.js?v=conexion-1";
-import { renderTournamentReport, subtopicLabel, topicLabel } from "./report.js?v=alumno-1";
-import { math, questionPrompt } from "./question.js";
+import { renderTournamentReport, subtopicLabel, topicLabel } from "./report.js?v=marea-2";
+import { math, questionPrompt } from "./question.js?v=marea-2";
 import { action, countLabel, formatPrecision, gameDate, historyProgress, integer, node } from "./history-ui.js";
-import { mountStudentHistory } from "./student-history.js?v=alumno-1";
+import { mountStudentHistory } from "./student-history.js?v=marea-2";
 
 const $ = (id) => document.getElementById(id);
 const keyPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;

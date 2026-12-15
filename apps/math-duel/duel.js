@@ -1,8 +1,8 @@
 import { integerPattern, readBank } from "./bank.js?v=rondas-1";
 import { isConnectionError, rpc, rpcWithRetry } from "./rpc.js?v=conexion-1";
-import { schoolTopics } from "./topics.js";
-import { renderTournamentReport } from "./report.js?v=historial-1";
-import { math, questionPrompt } from "./question.js";
+import { schoolTopics } from "./topics.js?v=marea-2";
+import { renderTournamentReport } from "./report.js?v=marea-2";
+import { math, questionPrompt } from "./question.js?v=marea-2";
 
 const $ = (id) => document.getElementById(id);
 const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
@@ -11,7 +11,7 @@ const sharedStorageKey = "matevi.math-duel.room-entry";
 const phases = { lobby: "Sala de espera", ready: "Preparación", running: "Ronda en curso",
   results: "Resultados de la ronda", finished: "Torneo finalizado" };
 const score = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const awardScore = new Intl.NumberFormat("es-MX", { maximumFractionDigits: 2 });
+const awardScore = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 let session;
 let state;
 let busy = false;
@@ -305,7 +305,7 @@ function closeRoom() {
   $("open-student-view").removeAttribute("href");
   rendered.clear();
   previousStandings.clear();
-  for (const id of ["room-title", "phase", "round-message", "clock", "question", "round-results",
+  for (const id of ["room-title", "phase", "round-message", "clock-num", "versus", "question", "round-results",
     "actions", "attendance", "roster", "ranking"]) $(id).replaceChildren();
   sessionStorage.removeItem(storageKey);
   sessionStorage.removeItem(sharedStorageKey);
@@ -330,15 +330,37 @@ function openRoom(credentials) {
   requestAction();
 }
 
+let soloRound = false;
+
+// Lo que vale acertar: se muestra debajo de la hoja de respuesta del alumno.
+function pointsNote() {
+  const note = element("p");
+  note.className = "points-note";
+  const chip = (value, text, gold) => {
+    const span = element("span");
+    if (gold) span.className = "gold";
+    span.append(element("b", value), document.createTextNode(` ${text}`));
+    return span;
+  };
+  note.append(...(soloRound ? [chip("1", "punto si aciertas a tiempo", true)]
+    : [chip("1", "primer acierto", true), chip("0.50", "segundo acierto")]));
+  return note;
+}
+
 function renderQuestion(question, canAnswer, answered) {
   if (!question) return [];
   const prompt = questionPrompt(question);
   if (!canAnswer) return [prompt];
-  if (answered) return [prompt, element("p", "Respuesta registrada. Espera el cierre de la ronda.")];
+  if (answered) {
+    const done = element("p", "Respuesta registrada. Espera el cierre de la ronda.");
+    done.className = "answer-done";
+    return [prompt, done];
+  }
 
   const form = element("form");
   const submit = element("button", "Enviar respuesta");
   submit.id = "answer-submit";
+  submit.className = "btn-accent";
   if (question.type === "integer") {
     const label = element("label", "Tu respuesta entera");
     const input = element("input");
@@ -368,7 +390,7 @@ function renderQuestion(question, canAnswer, answered) {
     }
     form.append(options);
   }
-  form.append(submit);
+  form.append(submit, pointsNote());
   form.addEventListener("submit", async (event) => {
     event.preventDefault();
     if (!connected || serverNow() >= Date.parse(state.ends)) return;
@@ -413,7 +435,10 @@ function renderRoster(data) {
     else status.push("Sin conexión reciente");
     if (!player.absent && data.phase === "ready") status.push(player.ready ? "Listo" : "Por preparar");
     if (!player.absent && data.phase === "running") status.push(player.answered ? "Respondió" : "Pendiente");
-    row.append(name, element("span", status.join(" · ")));
+    const statusText = element("span", status.join(" · "));
+    statusText.className = "roster-status";
+    statusText.dataset.state = player.absent ? "absent" : player.online ? "online" : "offline";
+    row.append(name, statusText);
     if (data.phase === "lobby") {
       row.append(button(player.absent ? "Marcar presente" : "Marcar ausente",
         () => requestAction("absent", player.id), false, "secondary"));
@@ -527,6 +552,33 @@ function renderStandings(data, players) {
     }));
 }
 
+function initials(name) {
+  return name.split(/\s+/).filter(Boolean).slice(0, 2).map((word) => word[0]).join("").toLocaleUpperCase("es-MX");
+}
+
+// Tarjeta del duelo del alumno: tú contra tu rival (o reto individual) con los puntos acumulados.
+function renderVersus(me, rival) {
+  const side = (player, mine) => {
+    const box = element("div");
+    box.className = `versus-side${mine ? " mine" : ""}`;
+    const avatar = element("span", initials(player.name));
+    avatar.className = "versus-avatar";
+    avatar.setAttribute("aria-hidden", "true");
+    box.append(avatar, element("strong", mine ? `${player.name} (tú)` : player.name),
+      element("small", `${score.format(player.points)} pts`));
+    return box;
+  };
+  const vs = element("span", rival ? "VS" : "Reto");
+  vs.className = "versus-mark";
+  if (!rival) {
+    const solo = element("div");
+    solo.className = "versus-side solo";
+    solo.append(element("strong", "Reto individual"), element("small", "Esta ronda juegas sin rival"));
+    return [side(me, true), vs, solo];
+  }
+  return [side(me, true), vs, side(rival, false)];
+}
+
 async function loadTournamentReport(current) {
   const body = $("report-body");
   const status = element("p", "Cargando el análisis…");
@@ -565,6 +617,8 @@ function render() {
   const canStart = active.length > 1 && active.every((player) => player.ready && player.online);
   const canAnswer = data.phase === "running" && Boolean(match) && !me?.absent;
   $("room-title").textContent = data.title;
+  $("room").classList.toggle("teacher-view", Boolean(data.admin));
+  $("room").dataset.phase = data.phase;
   $("invite-panel").hidden = !data.admin || data.phase !== "lobby";
   $("round-title").textContent = data.phase === "results" ? "Resultado de la ronda"
     : data.phase === "lobby" ? "Antes de empezar" : "Ronda";
@@ -581,7 +635,12 @@ function render() {
     message = data.admin ? "Espera a que todos los participantes estén conectados y listos."
       : "Confirma que estás listo para comenzar.";
   }
-  if (data.phase === "running") message = data.question ? "Resuelve el ejercicio." : "La ronda está por comenzar.";
+  if (data.phase === "running") {
+    const answered = active.filter((player) => player.answered).length;
+    message = !data.question ? "La ronda está por comenzar."
+      : data.admin ? `Los alumnos responden en su celular. ${answered} de ${active.length} ${active.length === 1 ? "respuesta" : "respuestas"}.`
+      : "Resuelve el ejercicio.";
+  }
   if (data.phase === "results") message = "La ronda terminó.";
   if (data.phase === "finished") message = data.admin ? "El torneo terminó." : "Consulta la clasificación final.";
   if (me?.absent) message = "Estás registrado como ausente.";
@@ -592,6 +651,11 @@ function render() {
     message += ` Tus puntos: ${score.format(me.points)}.`;
   }
   $("round-message").textContent = message;
+  soloRound = Boolean(match) && !rival;
+  const showVersus = Boolean(match) && !me?.absent && ["ready", "running", "results"].includes(data.phase);
+  $("versus").hidden = !showVersus;
+  refreshSection("versus", showVersus ? [me.id, me.points, rival?.id, rival?.points, data.round] : [],
+    () => (showVersus ? renderVersus(me, rival) : []));
   refreshSection("question", [data.phase, data.round, data.question, canAnswer, me?.answered],
     () => renderQuestion(results ? null : data.question, canAnswer, me?.answered));
 
@@ -638,7 +702,10 @@ function render() {
 
   $("admin-panel").hidden = !data.admin;
   if (data.admin) {
-    $("attendance").textContent = `${active.length} presentes · ${active.filter((player) => player.online).length} conectados · ${data.players.length - active.length} ausentes`;
+    const online = active.filter((player) => player.online).length;
+    const absent = data.players.length - active.length;
+    const plural = (count, singular, many) => `${count} ${count === 1 ? singular : many}`;
+    $("attendance").textContent = `${plural(active.length, "presente", "presentes")} · ${plural(online, "conectado", "conectados")} · ${plural(absent, "ausente", "ausentes")}`;
     refreshSection("roster", [data.phase, data.players.map(({ id, name, absent, online, ready, token, answered }) =>
       [id, name, absent, online, ready, token, answered])], () => renderRoster(data));
   }
@@ -659,7 +726,11 @@ function updateClock() {
   const untilStart = Date.parse(state.starts) - now;
   const remaining = Math.max(0, Math.ceil((Date.parse(state.ends) - now) / 1000));
   const text = untilStart > 0 ? String(Math.ceil(untilStart / 1000)) : `${remaining} s`;
-  if ($("clock").textContent !== text) $("clock").textContent = text;
+  if ($("clock-num").textContent !== text) $("clock-num").textContent = text;
+  const total = Math.max(1, Date.parse(state.ends) - Date.parse(state.starts));
+  const left = untilStart > 0 ? 1 : Math.max(0, Math.min(1, (Date.parse(state.ends) - now) / total));
+  $("clock-fill").style.transform = `scaleX(${left})`;
+  $("clock").classList.toggle("hurry", untilStart <= 0 && remaining <= 10);
   $("clock").hidden = false;
   const submit = $("answer-submit");
   if (submit) submit.disabled = !connected || remaining === 0;
@@ -956,3 +1027,6 @@ if (incoming?.code) {
     if (savedEntry) openSharedEntry(JSON.parse(savedEntry));
   }
 }
+
+// Ejemplos de la portada escritos en LaTeX.
+for (const node of document.querySelectorAll("[data-tex]")) math(node, node.dataset.tex, false);

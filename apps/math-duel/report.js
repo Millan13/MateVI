@@ -1,4 +1,4 @@
-import { schoolTopics } from "./topics.js";
+import { schoolTopics } from "./topics.js?v=marea-2";
 
 const integer = new Intl.NumberFormat("es-MX");
 const decimal = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -93,7 +93,7 @@ export function summarizeOutcomes(results) {
 function groupRounds(rounds, field, label) {
   const groups = new Map();
   for (const round of rounds) {
-    const key = round[field]?.trim() || "";
+    const key = String(round[field] ?? "").trim();
     if (!groups.has(key)) groups.set(key, []);
     groups.get(key).push(round);
   }

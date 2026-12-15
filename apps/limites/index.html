@@ -1,6 +1,77 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laboratorio de límites | MateVI</title><link rel="stylesheet" href="../../assets/site.css?v=logo-mm-1"><header class="site-header">
-  <div class="site-header-inner">
-    <a class="wordmark" href="../../" aria-label="MateVI, inicio"><img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="38" height="38" alt=""> MateVI</a>
-    <nav class="site-nav" aria-label="Principal"><a href="../../#simulaciones">← Simulaciones</a></nav>
-  </div>
-</header><main><h1>Laboratorio de límites</h1><div class="panel controls"><label>δ<input id="d" type="range" min="0.01" max="1" step="0.01" value="0.35"></label><label>ε<input id="e" type="range" min="0.02" max="3" step="0.02" value="1"></label></div><div class="panel"><canvas id="g"></canvas><p id="m" class="metrics"></p></div><footer>MateVI · <a href="../../">Volver al catálogo</a></footer></main><script src="../../assets/plot.js?v=20261209-azul"></script><script>function run(){let D=+d.value,E=+e.value;plot(g,[-1,3,-.5,5],({c,X,Y,line,curve,dot})=>{c.fillStyle='#247d5930';c.fillRect(X(-1),Y(1+E),X(3)-X(-1),Y(1-E)-Y(1+E));curve(x=>x*x);line(1-D,0,1+D,0,'#08786d',6);for(let i=0;i<=12;i++){let x=1-D+2*D*i/12;line(x,0,x,x*x,'#36a99b80')}line(0,(1-D)**2,0,(1+D)**2,'#08786d',6);dot(1,1)});m.textContent='δ = '+D.toFixed(2)+' | ε = '+E.toFixed(2)+' | '+(2*D+D*D<=E+1e-10?'Imagen dentro de la banda':'Imagen excede la banda')};document.querySelectorAll('input,select').forEach(x=>x.oninput=run);window.onresize=run;run()</script></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explora la definición ε–δ del límite con f(x) = x².">
+  <title>Laboratorio de límites | MateVI</title>
+  <link rel="stylesheet" href="../../assets/site.css?v=bisel-3">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="wordmark" href="../../" aria-label="MateVI, inicio">
+        <img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="34" height="34" alt="">
+        <span>MateVI</span>
+      </a>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="../../">Actividades</a>
+        <a href="../math-duel/">Math Duel</a>
+        <a href="../math-quest/">Math Quest</a>
+        <a href="../math-duel/results.html">Resultados</a>
+      </nav>
+      <div class="header-action"></div>
+    </div>
+  </header>
+  <main id="contenido">
+    <nav class="breadcrumb" aria-label="Ruta">
+      <ol>
+        <li><a href="../../">Inicio</a></li>
+        <li><a href="../../#calculo">Cálculo</a></li>
+        <li><span aria-current="page">Laboratorio de límites</span></li>
+      </ol>
+    </nav>
+    <div class="page-head">
+      <div>
+        <h1>Laboratorio de límites</h1>
+        <p class="page-lede">Mueve δ y ε para comprobar si la imagen del intervalo (1 − δ, 1 + δ) queda dentro de la banda (1 − ε, 1 + ε) para f(x) = x² cerca de x = 1.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <section class="panel lab-controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Controles</h2>
+        <div class="control">
+          <div class="control-row"><label for="d">δ (ancho en x)</label><output for="d"></output></div>
+          <input id="d" type="range" min="0.01" max="1" step="0.01" value="0.35">
+        </div>
+        <div class="control">
+          <div class="control-row"><label for="e">ε (ancho en y)</label><output for="e"></output></div>
+          <input id="e" type="range" min="0.02" max="3" step="0.02" value="1">
+        </div>
+        <p class="lab-hint">Reto: para cada ε, encuentra el δ más grande que mantiene la imagen dentro de la banda.</p>
+      </section>
+      <section class="panel lab-stage" aria-labelledby="stage-title">
+        <h2 id="stage-title" class="visually-hidden">Gráfica y resultados</h2>
+        <canvas id="g" role="img" aria-label="Parábola y = x² con la banda épsilon en verde y el intervalo delta sobre el eje x."></canvas>
+        <p id="m" class="metrics readout"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MateVI · Math Lab</span>
+    <a href="../../#calculo">Ver más actividades de Cálculo</a>
+  </footer>
+  <script src="../../assets/plot.js?v=galeria-1"></script>
+  <script>function run(){let D=+d.value,E=+e.value;plot(g,[-1,3,-.5,5],({c,X,Y,line,curve,dot})=>{c.fillStyle='#148a5b26';c.fillRect(X(-1),Y(1+E),X(3)-X(-1),Y(1-E)-Y(1+E));curve(x=>x*x);line(1-D,0,1+D,0,'#b86e00',6);for(let i=0;i<=12;i++){let x=1-D+2*D*i/12;line(x,0,x,x*x,'#148a5b55')}line(0,(1-D)**2,0,(1+D)**2,'#b86e00',6);dot(1,1)});m.textContent='δ = '+D.toFixed(2)+'\nε = '+E.toFixed(2)+'\n'+(2*D+D*D<=E+1e-10?'Imagen dentro de la banda':'Imagen excede la banda')};document.querySelectorAll('input,select').forEach(x=>x.oninput=run);window.onresize=run;run()</script>
+<script>
+document.querySelectorAll('.control input[type="range"]').forEach((input) => {
+  const output = document.querySelector(`output[for="${input.id}"]`);
+  const decimals = (input.step.split('.')[1] || '').length;
+  const update = () => { output.value = Number(input.value).toFixed(decimals) + (input.dataset.unit || ''); };
+  input.addEventListener('input', update);
+  update();
+});
+</script>
+</body>
+</html>

@@ -1,6 +1,81 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Continuidad | MateVI</title><link rel="stylesheet" href="../../assets/site.css?v=logo-mm-1"><header class="site-header">
-  <div class="site-header-inner">
-    <a class="wordmark" href="../../" aria-label="MateVI, inicio"><img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="38" height="38" alt=""> MateVI</a>
-    <nav class="site-nav" aria-label="Principal"><a href="../../#simulaciones">← Simulaciones</a></nav>
-  </div>
-</header><main><h1>Continuidad</h1><div class="panel controls"><label>Límite izquierdo<input id="l" type="range" min="-3" max="3" step="0.5" value="1"></label><label>Límite derecho<input id="r" type="range" min="-3" max="3" step="0.5" value="2"></label><label>f(0)<input id="v" type="range" min="-3" max="3" step="0.5" value="1"></label></div><div class="panel"><canvas id="g"></canvas><p id="m" class="metrics"></p></div><footer>MateVI · <a href="../../">Volver al catálogo</a></footer></main><script src="../../assets/plot.js?v=20261209-azul"></script><script>function run(){let L=+l.value,R=+r.value,V=+v.value;plot(g,[-4,4,-5,5],({curve,c,X,Y,dot})=>{curve(x=>x+L,'#176b66',-4,0);curve(x=>-x+R,'#247d59',0,4);for(let y of [L,R]){c.beginPath();c.arc(X(0),Y(y),5,0,Math.PI*2);c.fillStyle='white';c.fill();c.stroke()}dot(0,V)});m.textContent='Izquierdo = '+L.toFixed(2)+' | Derecho = '+R.toFixed(2)+' | f(0) = '+V.toFixed(2)+' | '+(L!==R?'No existe el límite':L===V?'Continua':'Discontinuidad removible')};document.querySelectorAll('input,select').forEach(x=>x.oninput=run);window.onresize=run;run()</script></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Compara límites laterales y detecta discontinuidades.">
+  <title>Continuidad | MateVI</title>
+  <link rel="stylesheet" href="../../assets/site.css?v=bisel-3">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="wordmark" href="../../" aria-label="MateVI, inicio">
+        <img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="34" height="34" alt="">
+        <span>MateVI</span>
+      </a>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="../../">Actividades</a>
+        <a href="../math-duel/">Math Duel</a>
+        <a href="../math-quest/">Math Quest</a>
+        <a href="../math-duel/results.html">Resultados</a>
+      </nav>
+      <div class="header-action"></div>
+    </div>
+  </header>
+  <main id="contenido">
+    <nav class="breadcrumb" aria-label="Ruta">
+      <ol>
+        <li><a href="../../">Inicio</a></li>
+        <li><a href="../../#calculo">Cálculo</a></li>
+        <li><span aria-current="page">Continuidad</span></li>
+      </ol>
+    </nav>
+    <div class="page-head">
+      <div>
+        <h1>Continuidad</h1>
+        <p class="page-lede">Ajusta los límites laterales en x = 0 y el valor de f(0). El simulador indica si la función es continua, tiene una discontinuidad removible o el límite no existe.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <section class="panel lab-controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Controles</h2>
+        <div class="control">
+          <div class="control-row"><label for="l">Límite por la izquierda</label><output for="l"></output></div>
+          <input id="l" type="range" min="-3" max="3" step="0.5" value="1">
+        </div>
+        <div class="control">
+          <div class="control-row"><label for="r">Límite por la derecha</label><output for="r"></output></div>
+          <input id="r" type="range" min="-3" max="3" step="0.5" value="2">
+        </div>
+        <div class="control">
+          <div class="control-row"><label for="v">Valor de f(0)</label><output for="v"></output></div>
+          <input id="v" type="range" min="-3" max="3" step="0.5" value="1">
+        </div>
+        <p class="lab-hint">Haz coincidir los dos límites laterales y después mueve f(0) para pasar de removible a continua.</p>
+      </section>
+      <section class="panel lab-stage" aria-labelledby="stage-title">
+        <h2 id="stage-title" class="visually-hidden">Gráfica y resultados</h2>
+        <canvas id="g" role="img" aria-label="Función definida por partes con sus límites laterales en x = 0 y el punto f(0)."></canvas>
+        <p id="m" class="metrics readout"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MateVI · Math Lab</span>
+    <a href="../../#calculo">Ver más actividades de Cálculo</a>
+  </footer>
+  <script src="../../assets/plot.js?v=galeria-1"></script>
+  <script>function run(){let L=+l.value,R=+r.value,V=+v.value;plot(g,[-4,4,-5,5],({curve,c,X,Y,dot})=>{curve(x=>x+L,'#2459d6',-4,0);curve(x=>-x+R,'#148a5b',0,4);for(let y of [L,R]){c.beginPath();c.arc(X(0),Y(y),5,0,Math.PI*2);c.fillStyle='white';c.fill();c.stroke()}dot(0,V)});m.textContent='Izquierdo = '+L.toFixed(2)+'\nDerecho = '+R.toFixed(2)+'\nf(0) = '+V.toFixed(2)+'\n'+(L!==R?'No existe el límite':L===V?'Continua':'Discontinuidad removible')};document.querySelectorAll('input,select').forEach(x=>x.oninput=run);window.onresize=run;run()</script>
+<script>
+document.querySelectorAll('.control input[type="range"]').forEach((input) => {
+  const output = document.querySelector(`output[for="${input.id}"]`);
+  const decimals = (input.step.split('.')[1] || '').length;
+  const update = () => { output.value = Number(input.value).toFixed(decimals) + (input.dataset.unit || ''); };
+  input.addEventListener('input', update);
+  update();
+});
+</script>
+</body>
+</html>

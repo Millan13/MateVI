@@ -1,6 +1,78 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Recta tangente | MateVI</title><link rel="stylesheet" href="../../assets/site.css?v=logo-mm-1"><header class="site-header">
-  <div class="site-header-inner">
-    <a class="wordmark" href="../../" aria-label="MateVI, inicio"><img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="38" height="38" alt=""> MateVI</a>
-    <nav class="site-nav" aria-label="Principal"><a href="../../#simulaciones">← Simulaciones</a></nav>
-  </div>
-</header><main><h1>Recta tangente</h1><div class="panel controls"><label>Función<select id="f"><option value="0">x²</option><option value="1">x³ − 2x</option><option value="2">sen(x)</option></select></label><label>Punto x<input id="x" type="range" min="-2" max="2" step="0.02" value="1"></label><button id="play">Animar</button></div><div class="panel"><canvas id="g"></canvas><p id="m" class="metrics"></p></div><footer>MateVI · <a href="../../">Volver al catálogo</a></footer></main><script src="../../assets/plot.js?v=20261209-azul"></script><script>const fs=[x=>x*x,x=>x*x*x-2*x,Math.sin],ds=[x=>2*x,x=>3*x*x-2,Math.cos];let timer;function run(){let a=+x.value,i=+f.value,b=fs[i](a),s=ds[i](a);plot(g,[-3,3,-9,9],({curve,dot})=>{curve(fs[i]);curve(t=>b+s*(t-a),'#247d59');dot(a,b)});m.textContent='x = '+a.toFixed(2)+' | pendiente = '+s.toFixed(2)+' | y = '+s.toFixed(2)+'x + '+(b-s*a).toFixed(2)}play.onclick=()=>{if(timer){clearInterval(timer);timer=null;play.textContent='Animar'}else{play.textContent='Pausar';timer=setInterval(()=>{x.value=+x.value>=2?-2:+x.value+.02;run()},35)}};document.querySelectorAll('input,select').forEach(x=>x.oninput=run);window.onresize=run;run()</script></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Observa cómo cambia la pendiente a lo largo de una curva.">
+  <title>Recta tangente | MateVI</title>
+  <link rel="stylesheet" href="../../assets/site.css?v=bisel-3">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="wordmark" href="../../" aria-label="MateVI, inicio">
+        <img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="34" height="34" alt="">
+        <span>MateVI</span>
+      </a>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="../../">Actividades</a>
+        <a href="../math-duel/">Math Duel</a>
+        <a href="../math-quest/">Math Quest</a>
+        <a href="../math-duel/results.html">Resultados</a>
+      </nav>
+      <div class="header-action"></div>
+    </div>
+  </header>
+  <main id="contenido">
+    <nav class="breadcrumb" aria-label="Ruta">
+      <ol>
+        <li><a href="../../">Inicio</a></li>
+        <li><a href="../../#calculo">Cálculo</a></li>
+        <li><span aria-current="page">Recta tangente</span></li>
+      </ol>
+    </nav>
+    <div class="page-head">
+      <div>
+        <h1>Recta tangente</h1>
+        <p class="page-lede">Elige una función y mueve el punto. La recta verde es la tangente y su pendiente es la derivada en ese punto.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <section class="panel lab-controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Controles</h2>
+        <div class="control">
+          <label for="f">Función</label>
+          <select id="f"><option value="0">f(x) = x²</option><option value="1">f(x) = x³ − 2x</option><option value="2">f(x) = sen(x)</option></select>
+        </div>
+        <div class="control">
+          <div class="control-row"><label for="x">Punto x</label><output for="x"></output></div>
+          <input id="x" type="range" min="-2" max="2" step="0.02" value="1">
+        </div>
+        <button id="play" type="button" class="secondary" aria-pressed="false">Animar</button>
+        <p class="lab-hint">Observa dónde la pendiente vale cero: ahí la curva tiene un máximo o un mínimo.</p>
+      </section>
+      <section class="panel lab-stage" aria-labelledby="stage-title">
+        <h2 id="stage-title" class="visually-hidden">Gráfica y resultados</h2>
+        <canvas id="g" role="img" aria-label="Gráfica de la función elegida con su recta tangente en el punto x."></canvas>
+        <p id="m" class="metrics readout"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MateVI · Math Lab</span>
+    <a href="../../#calculo">Ver más actividades de Cálculo</a>
+  </footer>
+  <script src="../../assets/plot.js?v=galeria-1"></script>
+  <script>const fs=[x=>x*x,x=>x*x*x-2*x,Math.sin],ds=[x=>2*x,x=>3*x*x-2,Math.cos];let timer;function run(){let a=+x.value,i=+f.value,b=fs[i](a),s=ds[i](a);plot(g,[-3,3,-9,9],({curve,dot})=>{curve(fs[i]);curve(t=>b+s*(t-a),'#148a5b');dot(a,b)});m.textContent='x = '+a.toFixed(2)+'\npendiente = '+s.toFixed(2)+'\ny = '+s.toFixed(2)+'x + '+(b-s*a).toFixed(2)}play.onclick=()=>{if(timer){clearInterval(timer);timer=null;play.textContent='Animar';play.setAttribute('aria-pressed','false')}else{play.textContent='Pausar';play.setAttribute('aria-pressed','true');timer=setInterval(()=>{x.value=+x.value>=2?-2:+x.value+.02;x.dispatchEvent(new Event('input'))},35)}};document.querySelectorAll('input,select').forEach(x=>x.oninput=run);window.onresize=run;run()</script>
+<script>
+document.querySelectorAll('.control input[type="range"]').forEach((input) => {
+  const output = document.querySelector(`output[for="${input.id}"]`);
+  const decimals = (input.step.split('.')[1] || '').length;
+  const update = () => { output.value = Number(input.value).toFixed(decimals) + (input.dataset.unit || ''); };
+  input.addEventListener('input', update);
+  update();
+});
+</script>
+</body>
+</html>

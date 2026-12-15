@@ -1,11 +1,79 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Regresión lineal | MateVI</title><link rel="stylesheet" href="../../assets/site.css?v=logo-mm-1"><header class="site-header">
-  <div class="site-header-inner">
-    <a class="wordmark" href="../../" aria-label="MateVI, inicio"><img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="38" height="38" alt=""> MateVI</a>
-    <nav class="site-nav" aria-label="Principal"><a href="../../#simulaciones">← Simulaciones</a></nav>
-  </div>
-</header><main><h1>Regresión lineal</h1><div class="panel"><label>Datos x,y (una pareja por línea)</label><textarea id="data" rows="8">1,2
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Ajusta una recta y explora su relación con los datos.">
+  <title>Regresión lineal | MateVI</title>
+  <link rel="stylesheet" href="../../assets/site.css?v=bisel-3">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="wordmark" href="../../" aria-label="MateVI, inicio">
+        <img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="34" height="34" alt="">
+        <span>MateVI</span>
+      </a>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="../../">Actividades</a>
+        <a href="../math-duel/">Math Duel</a>
+        <a href="../math-quest/">Math Quest</a>
+        <a href="../math-duel/results.html">Resultados</a>
+      </nav>
+      <div class="header-action"></div>
+    </div>
+  </header>
+  <main id="contenido">
+    <nav class="breadcrumb" aria-label="Ruta">
+      <ol>
+        <li><a href="../../">Inicio</a></li>
+        <li><a href="../../#estadistica">Estadística</a></li>
+        <li><span aria-current="page">Regresión lineal</span></li>
+      </ol>
+    </nav>
+    <div class="page-head">
+      <div>
+        <h1>Regresión lineal</h1>
+        <p class="page-lede">Escribe parejas x,y (una por línea) y calcula la recta de mínimos cuadrados, la correlación r y el coeficiente R².</p>
+      </div>
+    </div>
+    <div class="lab">
+      <section class="panel lab-controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Controles</h2>
+        <div class="control">
+          <label for="data">Datos x,y <span class="muted">(una pareja por línea)</span></label>
+          <textarea id="data" rows="9" spellcheck="false">1,2
 2,4
 3,3
 4,6
 5,8
-6,7</textarea><button id="calc">Calcular</button><p id="m" class="metrics"></p><canvas id="g"></canvas></div><footer>MateVI · <a href="../../">Volver al catálogo</a></footer></main><script src="../../assets/plot.js?v=20261209-azul"></script><script>function run(){let rows=data.value.trim().split(/\n/).map(s=>s.split(',').map(t=>t.trim()===''?NaN:Number(t)));if(rows.length<2||rows.some(a=>a.length!==2||a.some(x=>!Number.isFinite(x)))){m.textContent='Introduce al menos dos parejas válidas';return}let n=rows.length,mean=i=>rows.reduce((s,a)=>s+a[i],0)/n,X=mean(0),Y=mean(1),Sxx=0,Syy=0,Sxy=0;rows.forEach(([x,y])=>{Sxx+=(x-X)**2;Syy+=(y-Y)**2;Sxy+=(x-X)*(y-Y)});let b=Sxx?Sxy/Sxx:NaN,a=Y-b*X,r=Sxx&&Syy?Sxy/Math.sqrt(Sxx*Syy):NaN,F=x=>Number.isFinite(x)?x.toFixed(2):'indefinido';m.textContent='n = '+n+' | medias = '+F(X)+', '+F(Y)+'\nsx = '+F(Math.sqrt(Sxx/(n-1)))+' | sy = '+F(Math.sqrt(Syy/(n-1)))+' | covarianza = '+F(Sxy/(n-1))+'\nr = '+F(r)+' | R² = '+F(r*r)+' | ŷ = '+F(a)+' + ('+F(b)+')x';let xs=rows.map(a=>a[0]),ys=rows.map(a=>a[1]),min=Math.min(...xs),max=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),px=(max-min||1)*.15,py=(hi-lo||1)*.15;plot(g,[min-px,max+px,lo-py,hi+py],({dot,curve})=>{rows.forEach(([x,y])=>dot(x,y));if(Number.isFinite(b))curve(x=>a+b*x,'#247d59')})}calc.onclick=run;window.onresize=run;run()</script></html>
+6,7</textarea>
+        </div>
+        <button id="calc" type="button">Calcular</button>
+        <p class="lab-hint">Agrega un dato muy alejado y observa cuánto cambian la pendiente y r.</p>
+      </section>
+      <section class="panel lab-stage" aria-labelledby="stage-title">
+        <h2 id="stage-title" class="visually-hidden">Gráfica y resultados</h2>
+        <canvas id="g" role="img" aria-label="Diagrama de dispersión de los datos con la recta de regresión."></canvas>
+        <p id="m" class="metrics readout"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MateVI · Math Lab</span>
+    <a href="../../#estadistica">Ver más actividades de Estadística</a>
+  </footer>
+  <script src="../../assets/plot.js?v=galeria-1"></script>
+  <script>function run(){let rows=data.value.trim().split(/\n/).map(s=>s.split(',').map(t=>t.trim()===''?NaN:Number(t)));if(rows.length<2||rows.some(a=>a.length!==2||a.some(x=>!Number.isFinite(x)))){m.textContent='Introduce al menos dos parejas válidas';return}let n=rows.length,mean=i=>rows.reduce((s,a)=>s+a[i],0)/n,X=mean(0),Y=mean(1),Sxx=0,Syy=0,Sxy=0;rows.forEach(([x,y])=>{Sxx+=(x-X)**2;Syy+=(y-Y)**2;Sxy+=(x-X)*(y-Y)});let b=Sxx?Sxy/Sxx:NaN,a=Y-b*X,r=Sxx&&Syy?Sxy/Math.sqrt(Sxx*Syy):NaN,F=x=>Number.isFinite(x)?x.toFixed(2):'indefinido';m.textContent='n = '+n+'\nmedias = '+F(X)+', '+F(Y)+'\nsx = '+F(Math.sqrt(Sxx/(n-1)))+'\nsy = '+F(Math.sqrt(Syy/(n-1)))+'\ncovarianza = '+F(Sxy/(n-1))+'\nr = '+F(r)+'\nR² = '+F(r*r)+'\nŷ = '+F(a)+' + ('+F(b)+')x';let xs=rows.map(a=>a[0]),ys=rows.map(a=>a[1]),min=Math.min(...xs),max=Math.max(...xs),lo=Math.min(...ys),hi=Math.max(...ys),px=(max-min||1)*.15,py=(hi-lo||1)*.15;plot(g,[min-px,max+px,lo-py,hi+py],({dot,curve})=>{rows.forEach(([x,y])=>dot(x,y));if(Number.isFinite(b))curve(x=>a+b*x,'#148a5b')})}calc.onclick=run;window.onresize=run;run()</script>
+<script>
+document.querySelectorAll('.control input[type="range"]').forEach((input) => {
+  const output = document.querySelector(`output[for="${input.id}"]`);
+  const decimals = (input.step.split('.')[1] || '').length;
+  const update = () => { output.value = Number(input.value).toFixed(decimals) + (input.dataset.unit || ''); };
+  input.addEventListener('input', update);
+  update();
+});
+</script>
+</body>
+</html>

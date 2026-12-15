@@ -1,6 +1,76 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Laboratorio trigonométrico | MateVI</title><link rel="stylesheet" href="../../assets/site.css?v=logo-mm-1"><header class="site-header">
-  <div class="site-header-inner">
-    <a class="wordmark" href="../../" aria-label="MateVI, inicio"><img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="38" height="38" alt=""> MateVI</a>
-    <nav class="site-nav" aria-label="Principal"><a href="../../#simulaciones">← Simulaciones</a></nav>
-  </div>
-</header><main><h1>Laboratorio trigonométrico</h1><div class="panel"><label>Ángulo en grados<input id="a" type="range" min="0" max="360" step="1" value="45"></label><p id="m" class="metrics"></p></div><div class="grid"><div class="panel"><canvas id="g"></canvas></div><div class="panel"><canvas id="w"></canvas></div></div><footer>MateVI · <a href="../../">Volver al catálogo</a></footer></main><script src="../../assets/plot.js?v=20261209-azul"></script><script>function run(){let t=+a.value*Math.PI/180,s=Math.sin(t),q=Math.cos(t);plot(g,[-1.5,1.5,-1.5,1.5],({line,dot})=>{for(let i=0;i<360;i++){let z=i*Math.PI/180,v=(i+1)*Math.PI/180;line(Math.cos(z),Math.sin(z),Math.cos(v),Math.sin(v),'#43556c')}line(0,0,q,0,'#247d59',3);line(q,0,q,s,'#08786d',3);line(0,0,q,s,'#0e203a',3);dot(q,s)});plot(w,[0,360,-1.3,1.3],({curve,dot})=>{curve(v=>Math.sin(v*Math.PI/180));curve(v=>Math.cos(v*Math.PI/180),'#247d59');dot(+a.value,s);dot(+a.value,q,'#247d59')});m.textContent='θ = '+a.value+'° | sen = '+s.toFixed(2)+'/1 | cos = '+q.toFixed(2)+'/1 | tan = '+(Math.abs(q)<1e-10?'indefinida':(s/q).toFixed(2))};document.querySelectorAll('input,select').forEach(x=>x.oninput=run);window.onresize=run;run()</script></html>
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Conecta el círculo unitario con las ondas de seno y coseno.">
+  <title>Trigonometría | MateVI</title>
+  <link rel="stylesheet" href="../../assets/site.css?v=bisel-3">
+</head>
+<body>
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="wordmark" href="../../" aria-label="MateVI, inicio">
+        <img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="34" height="34" alt="">
+        <span>MateVI</span>
+      </a>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="../../">Actividades</a>
+        <a href="../math-duel/">Math Duel</a>
+        <a href="../math-quest/">Math Quest</a>
+        <a href="../math-duel/results.html">Resultados</a>
+      </nav>
+      <div class="header-action"></div>
+    </div>
+  </header>
+  <main id="contenido">
+    <nav class="breadcrumb" aria-label="Ruta">
+      <ol>
+        <li><a href="../../">Inicio</a></li>
+        <li><a href="../../#algebra">Álgebra y trigonometría</a></li>
+        <li><span aria-current="page">Trigonometría</span></li>
+      </ol>
+    </nav>
+    <div class="page-head">
+      <div>
+        <h1>Trigonometría</h1>
+        <p class="page-lede">Gira el ángulo θ y observa cómo el punto del círculo unitario genera las ondas de seno y coseno.</p>
+      </div>
+    </div>
+    <div class="lab">
+      <section class="panel lab-controls" aria-labelledby="controls-title">
+        <h2 id="controls-title">Controles</h2>
+        <div class="control">
+          <div class="control-row"><label for="a">Ángulo θ</label><output for="a"></output></div>
+          <input id="a" type="range" min="0" max="360" step="1" value="45" data-unit="°">
+        </div>
+        <p class="lab-hint">Compara el seno y el coseno en 0°, 90°, 180° y 270°. ¿En qué ángulos la tangente no está definida?</p>
+      </section>
+      <section class="panel lab-stage" aria-labelledby="stage-title">
+        <h2 id="stage-title" class="visually-hidden">Gráfica y resultados</h2>
+        <div class="lab-pair">
+          <figure><canvas id="g" role="img" aria-label="Círculo unitario con el ángulo theta, su seno y su coseno."></canvas><figcaption>Círculo unitario</figcaption></figure>
+          <figure><canvas id="w" role="img" aria-label="Ondas de seno en azul y coseno en verde de 0 a 360 grados."></canvas><figcaption>Seno (azul) y coseno (verde)</figcaption></figure>
+        </div>
+        <p id="m" class="metrics readout"></p>
+      </section>
+    </div>
+  </main>
+  <footer class="site-footer">
+    <span>MateVI · Math Lab</span>
+    <a href="../../#algebra">Ver más actividades de Álgebra y trigonometría</a>
+  </footer>
+  <script src="../../assets/plot.js?v=galeria-1"></script>
+  <script>function run(){let t=+a.value*Math.PI/180,s=Math.sin(t),q=Math.cos(t);plot(g,[-1.5,1.5,-1.5,1.5],({line,dot})=>{for(let i=0;i<360;i++){let z=i*Math.PI/180,v=(i+1)*Math.PI/180;line(Math.cos(z),Math.sin(z),Math.cos(v),Math.sin(v),'#8a95a5')}line(0,0,q,0,'#148a5b',3);line(q,0,q,s,'#b86e00',3);line(0,0,q,s,'#0d1726',3);dot(q,s)});plot(w,[0,360,-1.3,1.3],({curve,dot})=>{curve(v=>Math.sin(v*Math.PI/180));curve(v=>Math.cos(v*Math.PI/180),'#148a5b');dot(+a.value,s);dot(+a.value,q,'#148a5b')});m.textContent='θ = '+a.value+'°\nsen = '+s.toFixed(2)+'/1\ncos = '+q.toFixed(2)+'/1\ntan = '+(Math.abs(q)<1e-10?'indefinida':(s/q).toFixed(2))};document.querySelectorAll('input,select').forEach(x=>x.oninput=run);window.onresize=run;run()</script>
+<script>
+document.querySelectorAll('.control input[type="range"]').forEach((input) => {
+  const output = document.querySelector(`output[for="${input.id}"]`);
+  const decimals = (input.step.split('.')[1] || '').length;
+  const update = () => { output.value = Number(input.value).toFixed(decimals) + (input.dataset.unit || ''); };
+  input.addEventListener('input', update);
+  update();
+});
+</script>
+</body>
+</html>
