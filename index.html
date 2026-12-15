@@ -3,12 +3,13 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#f5f6f8">
-  <meta name="description" content="Simuladores, análisis de datos y duelos matemáticos en el laboratorio educativo MateVI.">
+  <meta name="theme-color" content="#f4f4f6">
+  <meta name="description" content="Simuladores, torneos y casos de datos para la clase de matemáticas y estadística en el laboratorio educativo MateVI.">
   <title>MateVI | Laboratorio de matemáticas</title>
-  <link rel="stylesheet" href="assets/site.css?v=galeria-1">
-  <link rel="stylesheet" href="assets/portal.css?v=galeria-1">
-  <script type="module" src="assets/catalog.js?v=galeria-1"></script>
+  <link rel="stylesheet" href="assets/site.css?v=bisel-3">
+  <link rel="stylesheet" href="assets/portal.css?v=bisel-3">
+  <script type="module" src="assets/catalog.js?v=bisel-3"></script>
+  <script type="module" src="assets/hero-surface.js?v=bisel-3"></script>
 </head>
 <body class="home">
   <a class="skip-link" href="#catalogo">Saltar al catálogo</a>
@@ -21,6 +22,7 @@
       <nav class="site-nav" aria-label="Principal">
         <a href="./" aria-current="page">Actividades</a>
         <a href="apps/math-duel/">Math Duel</a>
+        <a href="apps/math-quest/">Math Quest</a>
         <a href="apps/math-duel/results.html">Resultados</a>
       </nav>
       <div class="header-action">
@@ -30,39 +32,48 @@
   </header>
 
   <main id="contenido" class="portal">
-    <section class="intro" aria-labelledby="home-title">
-      <div class="intro-copy">
-        <h1 id="home-title">Laboratorio de matemáticas</h1>
-        <p class="page-lede">Juega con tus compañeros, explora funciones en simuladores y analiza datos. Todo lo de la clase de matemáticas y estadística en un solo lugar.</p>
-      </div>
-      <nav class="quick-links" aria-label="Accesos rápidos">
-        <a class="quick-link" href="apps/math-duel/?view=student">
-          <span class="quick-icon tone-juegos" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>
-          </span>
-          <span class="quick-copy"><strong>Entrar a un torneo</strong><span>Escanea el QR o pega el enlace de tu docente.</span></span>
-          <svg class="icon quick-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </a>
-        <a class="quick-link" href="apps/math-duel/?view=teacher">
-          <span class="quick-icon tone-calculo" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg>
-          </span>
-          <span class="quick-copy"><strong>Crear un torneo</strong><span>Para docentes: grupo, temas y rondas.</span></span>
-          <svg class="icon quick-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </a>
-        <a class="quick-link" href="apps/math-duel/results.html">
-          <span class="quick-icon tone-algebra" aria-hidden="true">
-            <svg class="icon" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>
-          </span>
-          <span class="quick-copy"><strong>Resultados</strong><span>Desempeño por torneo, tema y alumno.</span></span>
-          <svg class="icon quick-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg>
-        </a>
-      </nav>
-    </section>
+    <div class="hero-stage">
+      <canvas id="hero-surface" class="hero-surface" aria-hidden="true"></canvas>
+      <section class="hero" aria-labelledby="home-title">
+        <h1 id="home-title">Explora, juega y analiza. <span>Matemáticas en movimiento.</span></h1>
+        <p class="hero-lede">Simuladores, torneos y casos de datos para la clase de matemáticas y estadística del profesor Miguel Angel Millan Dorado.</p>
+        <div class="hero-cta">
+          <a class="btn btn-lg" href="#catalogo">Ver actividades</a>
+          <a class="link-arrow" href="apps/math-duel/?view=student">Entrar a un torneo <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+        </div>
+      </section>
+
+      <section id="juegos" class="featured" aria-label="Juegos en clase">
+        <article class="feature tone-juegos" aria-labelledby="feature-duel">
+          <span class="status"><i aria-hidden="true"></i>Piloto en clase</span>
+          <h2 id="feature-duel"><a href="apps/math-duel/">Math Duel</a></h2>
+          <p>Duelos uno contra uno con el QR de tu docente. El primer acierto vale 1 punto y el segundo, 0.50.</p>
+          <div class="feature-actions">
+            <a class="btn btn-light" href="apps/math-duel/?view=student">Entrar a un torneo</a>
+            <a class="btn btn-glass" href="apps/math-duel/?view=teacher">Crear torneo</a>
+          </div>
+          <div class="feature-screen"><img src="assets/covers/math-duel.webp" width="1100" height="688" alt="" loading="lazy"></div>
+        </article>
+        <article class="feature tone-quest" aria-labelledby="feature-quest">
+          <span class="status"><i aria-hidden="true"></i>Piloto en clase</span>
+          <h2 id="feature-quest"><a href="apps/math-quest/">Math Quest</a></h2>
+          <p>Rally por equipos: descifren destinos del colegio, encuentren los carteles y abran la bóveda.</p>
+          <div class="feature-actions">
+            <a class="btn btn-light" href="apps/math-quest/#join-card">Entrar con mi equipo</a>
+            <a class="btn btn-glass" href="apps/math-quest/#teacher-card">Crear rally</a>
+          </div>
+          <div class="feature-screen"><img src="assets/covers/math-quest.webp" width="1100" height="688" alt="" loading="lazy"></div>
+        </article>
+      </section>
+    </div>
 
     <section id="catalogo" class="catalog" aria-labelledby="catalog-title" tabindex="-1">
-      <div class="catalog-head">
-        <h2 id="catalog-title">Actividades</h2>
+      <div class="section-head">
+        <h2 id="catalog-title">Todas las actividades</h2>
+        <p>Mueve un parámetro y mira cómo cambia la gráfica, juega con tu grupo o analiza datos reales.</p>
+      </div>
+      <div class="controls-row">
+        <div class="segmented" id="filters" role="group" aria-label="Filtrar actividades"></div>
         <div class="catalog-search">
           <label class="visually-hidden" for="search">Buscar actividad</label>
           <svg class="icon search-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.5-3.5"/></svg>
@@ -70,9 +81,8 @@
           <kbd id="search-hint" class="search-hint" aria-label="Atajo: tecla barra">/</kbd>
         </div>
       </div>
-      <div class="filters" id="filters" role="group" aria-label="Filtrar actividades"></div>
       <p id="count" class="result-count" role="status" aria-live="polite"></p>
-      <ul class="activity-grid" id="cards" aria-label="Actividades"></ul>
+      <ul class="gallery" id="cards" aria-label="Actividades"></ul>
       <div class="empty-state" id="empty" hidden>
         <p><strong>No encontramos actividades con esos criterios.</strong></p>
         <p>Prueba con otra palabra o muestra todas las actividades.</p>

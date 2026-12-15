@@ -13,10 +13,11 @@
         "rule": "broken-image",
         "value": "*",
         "files": [
-          "apps/math-duel/index.html"
+          "apps/math-duel/index.html",
+          "apps/math-quest/index.html"
         ],
         "createdAt": "2026-12-12T23:52:51.206Z",
-        "reason": "Claude decided: #room-qr is hidden and gets its src only after the teacher generates the QR"
+        "reason": "Claude decided: #room-qr is hidden and gets its src only after the session loads (Math Duel and Math Quest)"
       },
       {
         "rule": "design-system-font",

@@ -51,6 +51,22 @@ const drawings = {
       <circle cx="160" cy="108" r="13" fill="#fff" stroke="var(--line)" stroke-width="2"/>
       ${label(160, 113, "vs", 12, "middle", 700)}`;
   },
+  "math-quest"() {
+    const pins = [[48, 132], [104, 62], [176, 104], [236, 46], [282, 118]];
+    const route = pins.map(([x, y], i) => `${i ? "L" : "M"}${x} ${y}`).join("");
+    const pin = ([x, y], i) => `
+      <circle cx="${x}" cy="${y}" r="13" fill="${i < 3 ? "var(--line)" : "#fff"}" stroke="var(--line)" stroke-width="2"/>
+      ${label(x, y + 5, i + 1, 13, "middle", 700, i < 3 ? "#fff" : ink)}`;
+    const slot = (i, digit) => {
+      const x = 72 + i * 36;
+      return `<rect x="${x}" y="152" width="28" height="34" rx="7" fill="${digit ? "#ffc93c" : "none"}" stroke="${digit ? "#ffc93c" : "#4a5b7a"}" stroke-dasharray="${digit ? "0" : "4 3"}" stroke-width="1.5"/>
+        ${label(x + 14, 175, digit || "?", 16, "middle", 700, digit ? "#3d2a00" : "#7d8ca6")}`;
+    };
+    return `<path d="${route}" stroke="var(--line)" stroke-width="2.5" stroke-dasharray="2 7"/>
+      ${pins.map(pin).join("")}
+      <rect x="60" y="144" width="200" height="50" rx="12" fill="${ink}" stroke="none"/>
+      ${[7, 1, 8, 0, 0].map((d, i) => slot(i, d)).join("")}`;
+  },
   limites() {
     const b = [-.4, 2.4, -.6, 4.6];
     const s = space(b);

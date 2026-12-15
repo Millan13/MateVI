@@ -1,4 +1,8 @@
-import { preview } from "./previews.js?v=galeria-1";
+import { preview } from "./previews.js?v=bisel-3";
+
+// Capturas reales en assets/covers/ (ver assets/covers/README.md). Las actividades sin captura usan su miniatura dibujada.
+const covers = new Set(["math-duel", "math-quest", "limites", "cuaderno-limites", "recta-tangente", "derivada-newton", "continuidad",
+  "cuaderno-funciones", "cuaderno-estatura", "cuaderno-logaritmos", "trigonometria", "regresion"]);
 
 const subjects = {
   calculo: { label: "Cálculo", tone: "calculo" },
@@ -10,6 +14,8 @@ const subjects = {
 const activities = [
   { slug: "math-duel", art: "math-duel", name: "Math Duel", section: "juegos", subject: "varias",
     description: "Resuelve ejercicios en duelos uno contra uno con el QR de tu docente.", status: "Piloto" },
+  { slug: "math-quest", art: "math-quest", name: "Math Quest", section: "juegos", subject: "varias",
+    description: "Rally por equipos: descifren destinos del colegio, encuentren carteles y abran la bóveda.", status: "Piloto" },
   { slug: "actividad-limites", art: "actividad-limites", name: "Reto de límites en parejas", section: "juegos", subject: "calculo",
     description: "Resuelve límites en pareja con ayuda de pistas.", status: "Enlace externo" },
   { slug: "limites", art: "limites", name: "Laboratorio de límites", section: "simulaciones", subject: "calculo",
@@ -69,23 +75,35 @@ function activityCard(activity) {
   const { slug, chapter, art, name, section, subject, description, status } = activity;
   const { label, tone } = subjects[subject];
   const item = element("li");
-  const link = element("a", "", "activity-card");
+  const link = element("a", "", `tile bezel tone-${tone}`);
   link.href = `apps/${slug}/${chapter ? `?seccion=${encodeURIComponent(chapter)}` : ""}`;
   if (status === "Enlace externo") link.setAttribute("aria-describedby", "external-note");
 
-  const thumb = element("div", "", "activity-preview");
-  thumb.innerHTML = preview(art, tone);
-  if (status) thumb.append(element("span", status, `activity-badge badge-${normalize(status).replace(/\s+/g, "-")}`));
+  const screen = element("div", "", "tile-screen");
+  if (covers.has(art)) {
+    const img = element("img");
+    img.src = `assets/covers/${art}.webp`;
+    img.alt = "";
+    img.loading = "lazy";
+    img.decoding = "async";
+    img.width = 1100;
+    img.height = 722;
+    screen.append(img);
+  } else {
+    screen.innerHTML = preview(art, tone);
+  }
+  if (status) screen.append(element("span", status, `tile-badge badge-${normalize(status).replace(/\s+/g, "-")}`));
 
-  const body = element("div", "", "activity-body");
-  body.append(element("h3", name), element("p", description, "activity-description"));
-  const meta = element("p", "", "activity-meta");
-  const swatch = element("span", "", "subject-dot");
-  swatch.style.background = `var(--line-${tone})`;
-  swatch.setAttribute("aria-hidden", "true");
-  meta.append(swatch, element("span", label), element("span", section === "juegos" ? "Juego" : "Simulador", "meta-type"));
-  body.append(meta);
-  link.append(thumb, body);
+  const body = element("div", "", "tile-body");
+  const meta = element("span", "", "tile-meta");
+  const dot = element("i");
+  dot.setAttribute("aria-hidden", "true");
+  meta.append(dot, element("span", `${label} · ${section === "juegos" ? "Juego" : "Simulador"}`));
+  const go = element("span", "", "tile-go");
+  go.setAttribute("aria-hidden", "true");
+  go.innerHTML = '<svg class="icon" viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg>';
+  body.append(element("h3", name), element("p", description), meta, go);
+  link.append(screen, body);
   item.append(link);
   return item;
 }
@@ -105,7 +123,7 @@ function render() {
   empty.hidden = matches.length > 0;
   for (const chip of filters.querySelectorAll("button")) {
     const spec = filtersSpec.find(({ id }) => id === chip.dataset.filter);
-    chip.querySelector(".chip-count").textContent = activities.filter((a) => spec.test(a) && matchesQuery(a, query)).length;
+    chip.querySelector(".n").textContent = activities.filter((a) => spec.test(a) && matchesQuery(a, query)).length;
   }
 }
 
@@ -119,10 +137,10 @@ function select(id, { updateHash = true } = {}) {
 }
 
 for (const spec of filtersSpec) {
-  const chip = element("button", "", "chip");
+  const chip = element("button");
   chip.type = "button";
   chip.dataset.filter = spec.id;
-  chip.append(element("span", spec.label), element("span", "", "chip-count"));
+  chip.append(element("span", spec.label), " ", element("span", "", "n"));
   chip.addEventListener("click", () => select(spec.id));
   filters.append(chip);
 }

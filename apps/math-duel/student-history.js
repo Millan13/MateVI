@@ -1,5 +1,5 @@
 import { isConnectionError } from "./rpc.js?v=conexion-1";
-import { formatTime, renderStudentTopics, subtopicLabel, summarizeOutcomes, topicLabel } from "./report.js?v=alumno-1";
+import { formatTime, renderStudentTopics, subtopicLabel, summarizeOutcomes, topicLabel } from "./report.js?v=marea-2";
 import { action, countLabel, formatPrecision, gameDate, historyProgress, integer, metricCards, node } from "./history-ui.js";
 
 const $ = (id) => document.getElementById(id);

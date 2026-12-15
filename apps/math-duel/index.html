@@ -5,15 +5,17 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="referrer" content="no-referrer">
   <title>Math Duel | MateVI</title>
-  <link rel="stylesheet" href="../../assets/site.css?v=galeria-1">
-  <link rel="stylesheet" href="./duel.css?v=galeria-1">
-  <link rel="stylesheet" href="./report.css?v=galeria-1">
+  <meta name="theme-color" content="#eef3fa">
+  <link rel="stylesheet" href="../../assets/site.css?v=bisel-3">
+  <link rel="stylesheet" href="../../assets/games.css?v=marea-2">
+  <link rel="stylesheet" href="./duel.css?v=marea-2">
+  <link rel="stylesheet" href="./report.css?v=marea-2">
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex-swap.min.css" integrity="sha384-/YlNbK67U4WeyjZpwGJd2C4H3Lm8gq0m47PFlrmuKj9TDQzW6HbfSbWI6gpHx2ol" crossorigin="anonymous">
   <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
   <script defer src="../../assets/plot.js?v=galeria-1"></script>
-  <script type="module" src="./duel.js?v=galeria-1"></script>
+  <script type="module" src="./duel.js?v=marea-2"></script>
 </head>
-<body>
+<body class="game duel-page">
   <a class="skip-link" href="#contenido">Saltar al contenido</a>
   <header class="site-header">
     <div class="site-header-inner">
@@ -24,6 +26,7 @@
       <nav class="site-nav" aria-label="Principal">
         <a href="../../">Actividades</a>
         <a href="./" aria-current="page">Math Duel</a>
+        <a href="../math-quest/">Math Quest</a>
         <a id="history-link" href="./results.html">Resultados</a>
       </nav>
       <div class="header-action"></div>
@@ -39,29 +42,73 @@
           <li><span aria-current="page">Math Duel</span></li>
         </ol>
       </nav>
-      <div class="page-head duel-intro">
-        <div>
-          <h1>Math Duel</h1>
-          <p class="page-lede">Duelos uno contra uno: resuelve en papel y responde desde tu celular. El primer acierto vale 1 punto y el segundo, 0.50.</p>
-        </div>
-      </div>
-      <div class="duel-entry-grid">
-        <section id="player-entry" class="panel player-entry" aria-labelledby="player-entry-title">
-          <div class="entry-heading">
-            <span class="entry-mark tone-juegos" aria-hidden="true">
-              <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>
-            </span>
-            <h2 id="player-entry-title">Entrar a un torneo</h2>
+      <section class="game-hero tone-juegos" aria-labelledby="duel-title">
+        <div class="game-title bezel">
+          <div class="game-title-copy">
+            <span class="game-chip"><i aria-hidden="true"></i>Piloto · Juego en clase</span>
+            <h1 id="duel-title">Math Duel</h1>
+            <p class="page-lede">Duelos uno contra uno: resuelve en papel y responde desde tu celular. El primer acierto vale 1 punto y el segundo, 0.50.</p>
           </div>
-          <p>Escanea el QR que proyecta tu docente. Si te compartieron un enlace, pégalo aquí.</p>
-          <form id="join-form" method="post">
-            <div class="field">
-              <label for="invite">Enlace de acceso</label>
-              <input id="invite" name="invite" type="url" required autocomplete="off" spellcheck="false" placeholder="https://…">
+          <div class="game-title-foot">
+            <span class="byline"><img src="../../assets/logo-miguel-millan.png" width="26" height="26" alt=""><span>Prof. <strong>Miguel Angel Millan Dorado</strong></span></span>
+            <div class="game-actions">
+              <a class="btn" href="#player-entry">Entrar a un torneo <svg class="icon icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn secondary" href="#teacher-entry">Crear torneo</a>
             </div>
-            <button disabled>Entrar <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
-          </form>
-        </section>
+          </div>
+        </div>
+        <figure class="duel-stage obsidian" aria-label="Ejemplo de una ronda: el primer acierto suma 1 punto y el segundo, 0.50.">
+          <div class="stage-top">
+            <span class="stage-pill">Ronda 2 de 5</span>
+            <span class="stage-clock" aria-hidden="true"><span class="clock-ring"></span><span class="clock-num">38</span> s</span>
+          </div>
+          <p class="stage-prompt" aria-hidden="true" data-tex="\lim_{x\to 3}\dfrac{x^{2}-9}{x-3}">lím (x² − 9)/(x − 3), x → 3</p>
+          <ol class="stage-duel" aria-hidden="true">
+            <li class="stage-player first"><span class="avatar">A</span><span class="who"><strong>Ana</strong><small>Primer acierto · 14 s</small></span><b>+1</b></li>
+            <li class="stage-vs">vs.</li>
+            <li class="stage-player second"><span class="avatar">B</span><span class="who"><strong>Beto</strong><small>Segundo acierto · 21 s</small></span><b>+0.50</b></li>
+          </ol>
+          <figcaption>Ejemplo de una ronda</figcaption>
+        </figure>
+      </section>
+      <div class="duel-entry-grid">
+        <div class="duel-side">
+          <section id="player-entry" class="obsidian tone-juegos player-entry" aria-labelledby="player-entry-title">
+            <div class="entry-heading">
+              <span class="entry-mark" aria-hidden="true">
+                <svg class="icon" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2M18 14h2"/></svg>
+              </span>
+              <h2 id="player-entry-title">Entrar a un torneo</h2>
+            </div>
+            <p>Escanea el QR que proyecta tu docente. Si te compartieron un enlace, pégalo aquí.</p>
+            <form id="join-form" method="post">
+              <div class="field">
+                <label for="invite">Enlace de acceso</label>
+                <input id="invite" name="invite" type="url" required autocomplete="off" spellcheck="false" placeholder="https://…">
+              </div>
+              <button class="btn-light" disabled>Entrar <svg class="icon icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </form>
+          </section>
+          <section class="panel duel-rules" aria-labelledby="rules-title">
+            <h2 id="rules-title">Reglas</h2>
+            <dl class="spec-list">
+              <div><dt>Formato</dt><dd>Todos contra todos</dd></div>
+              <div><dt>Intentos</dt><dd>1 por ejercicio</dd></div>
+              <div><dt>Primer acierto</dt><dd>1 punto</dd></div>
+              <div><dt>Segundo acierto</dt><dd>0.50 puntos</dd></div>
+              <div><dt>Reto individual</dt><dd>1 punto</dd></div>
+              <div><dt>Tiempo y puntos</dt><dd>Los valida el servidor</dd></div>
+            </dl>
+          </section>
+          <section class="panel duel-steps" aria-labelledby="steps-title">
+            <h2 id="steps-title">Cómo se juega</h2>
+            <ol class="step-list">
+              <li><span class="step-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z"/></svg></span><span><strong>Entra con el QR</strong><small>Elige tu nombre en la lista de la sala.</small></span></li>
+              <li><span class="step-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg></span><span><strong>Resuelve en papel</strong><small>El ejercicio se proyecta y aparece en tu celular.</small></span></li>
+              <li><span class="step-icon" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M5 12l5 5 9-10"/></svg></span><span><strong>Responde una vez</strong><small>Gana quien acierta primero dentro del tiempo.</small></span></li>
+            </ol>
+          </section>
+        </div>
         <section id="teacher-entry" class="panel teacher-entry" aria-labelledby="teacher-entry-title">
           <h2 id="teacher-entry-title">Crear torneo</h2>
           <p class="panel-lede">Para docentes. Al crearlo verás el QR de la sala y la lista de asistencia.</p>
@@ -145,7 +192,7 @@
       </div>
     </div>
 
-    <section id="shared-entry" class="panel player-entry shared-entry" hidden aria-labelledby="shared-title">
+    <section id="shared-entry" class="obsidian tone-juegos player-entry shared-entry" hidden aria-labelledby="shared-title">
       <h1 id="shared-title">Entrar a la sala</h1>
       <p id="shared-message" role="status"></p>
       <form id="seat-form" hidden>
@@ -187,7 +234,8 @@
         <section class="panel round-panel" aria-labelledby="round-title">
           <h2 id="round-title">Ronda</h2>
           <p id="round-message"></p>
-          <p id="clock" class="clock" aria-hidden="true" hidden></p>
+          <div id="versus" class="versus" hidden></div>
+          <div id="clock" class="clock" aria-hidden="true" hidden><span id="clock-num"></span><span class="clock-bar"><i id="clock-fill"></i></span></div>
           <div id="question"></div>
           <div id="actions" class="actions"></div>
           <div id="round-results"></div>
