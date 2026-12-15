@@ -396,9 +396,9 @@
 }
 .clock[hidden] { display: none; }
 .clock-bar { display: block; width: 100%; min-width: 120px; height: 8px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / .14); }
-.clock-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--sky), #4d8bff); box-shadow: 0 0 14px rgb(99 179 255 / .7); transform-origin: left; transition: transform .3s linear, background .3s; }
+.clock-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--sky), #4d8bff); transform-origin: left; transition: transform .3s linear, background .3s; }
 .clock.hurry #clock-num { color: #ffb3a8; }
-.clock.hurry .clock-bar i { background: linear-gradient(90deg, #ff8f7f, var(--coral)); box-shadow: 0 0 14px rgb(255 107 87 / .7); }
+.clock.hurry .clock-bar i { background: linear-gradient(90deg, #ff8f7f, var(--coral)); }
 @media (prefers-reduced-motion: no-preference) {
   .clock.hurry #clock-num { animation: hurry 1s ease-in-out infinite; }
 }

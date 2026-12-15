@@ -45,6 +45,15 @@
         ],
         "createdAt": "2026-12-13T00:00:55.874Z",
         "reason": "user confirmed scope: Secante→Tangente keeps its own interior styles in this pass"
+      },
+      {
+        "rule": "nested-cards",
+        "value": "*",
+        "files": [
+          "apps/math-quest/index.html"
+        ],
+        "createdAt": "2026-12-15T05:58:30.702Z",
+        "reason": "Hero .mini-phone is an aria-hidden scaled replica of the team screen; its rail pill inside the phone frame is intentional"
       }
     ]
   }
