@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="referrer" content="no-referrer">
+  <meta name="theme-color" content="#eef3fa">
+  <title>Math Quest | MateVI</title>
+  <link rel="stylesheet" href="../../assets/site.css?v=bisel-3">
+  <link rel="stylesheet" href="../../assets/games.css?v=marea-2">
+  <link rel="stylesheet" href="./quest.css?v=marea-2">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex-swap.min.css" integrity="sha384-/YlNbK67U4WeyjZpwGJd2C4H3Lm8gq0m47PFlrmuKj9TDQzW6HbfSbWI6gpHx2ol" crossorigin="anonymous">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.19.1/dist/katex.min.js" integrity="sha384-a1WQdjRj162i159OYq041X6I4K8NenkrI09LlPmiHg0YOb7CR+wJOraXwK9abpnE" crossorigin="anonymous"></script>
+  <script type="module" src="./quest.js?v=marea-2"></script>
+</head>
+<body class="game quest">
+  <a class="skip-link" href="#contenido">Saltar al contenido</a>
+  <header class="site-header">
+    <div class="site-header-inner">
+      <a class="wordmark" href="../../" aria-label="MateVI, inicio">
+        <img class="wordmark-logo" src="../../assets/logo-miguel-millan.png" width="34" height="34" alt="">
+        <span>MateVI</span>
+      </a>
+      <nav class="site-nav" aria-label="Principal">
+        <a href="../../">Actividades</a>
+        <a href="../math-duel/">Math Duel</a>
+        <a href="./" aria-current="page">Math Quest</a>
+        <a href="../math-duel/results.html">Resultados</a>
+      </nav>
+      <div class="header-action"></div>
+    </div>
+  </header>
+
+  <main id="contenido" class="quest-main">
+    <p id="connection" class="connection-banner" role="status" hidden></p>
+
+    <!-- Entrada -->
+    <section id="view-entry" class="view" hidden aria-labelledby="entry-title">
+      <nav class="breadcrumb" aria-label="Ruta">
+        <ol>
+          <li><a href="../../">Inicio</a></li>
+          <li><a href="../../#juegos">Juegos</a></li>
+          <li><span aria-current="page">Math Quest</span></li>
+        </ol>
+      </nav>
+
+      <section class="game-hero tone-quest" aria-labelledby="entry-title">
+        <div class="game-title bezel">
+          <div class="game-title-copy">
+            <span class="game-chip"><i aria-hidden="true"></i>Rally por equipos · Recorrido por el colegio</span>
+            <h1 id="entry-title">Math Quest</h1>
+            <p class="page-lede">Descifren cada destino, encuentren los carteles y reúnan los fragmentos que abren la bóveda.</p>
+          </div>
+          <ol class="quest-how" aria-label="Así se juega cada estación">
+            <li><b>Descifrar</b><small>Una palabra con A = 1 … Z = 26</small></li>
+            <li><b>Confirmar el lugar</b><small>Escriben a dónde van</small></li>
+            <li><b>Código</b><small>El del cartel prueba la llegada</small></li>
+            <li><b>Reto</b><small>Con los datos del cartel</small></li>
+          </ol>
+          <div class="game-title-foot">
+            <span class="byline"><img src="../../assets/logo-miguel-millan.png" width="26" height="26" alt=""><span>Prof. <strong>Miguel Angel Millan Dorado</strong></span></span>
+            <div class="game-actions">
+              <a class="btn" href="#join-card">Entrar con mi equipo <svg class="icon icon-arrow" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+              <a class="btn secondary" href="#teacher-card">Crear rally</a>
+            </div>
+          </div>
+        </div>
+
+        <figure class="quest-stage obsidian tone-quest" aria-label="Ejemplo del rally en vivo: cuatro equipos con distinto avance y el celular de un equipo confirmando su destino.">
+          <div class="stage-live">
+            <p class="stage-label"><i aria-hidden="true"></i>En vivo · 4 equipos</p>
+            <ol class="live-teams" aria-hidden="true">
+              <li style="--team:#2563ff"><span class="team-symbol small">▲</span><span><strong>Euler</strong><small>Resolviendo el reto del Patio</small></span><span class="live-frags"><i class="on"></i><i class="on"></i><i></i><i></i><i></i></span></li>
+              <li style="--team:#d93a3f"><span class="team-symbol small">●</span><span><strong>Gauss</strong><small>Camino a la Biblioteca</small></span><span class="live-frags"><i class="on"></i><i class="on"></i><i class="on"></i><i></i><i></i></span></li>
+              <li style="--team:#0b8a66"><span class="team-symbol small">■</span><span><strong>Newton</strong><small>Confirmando el lugar</small></span><span class="live-frags"><i class="on"></i><i></i><i></i><i></i><i></i></span></li>
+              <li style="--team:#6d4cff"><span class="team-symbol small">◆</span><span><strong>Fibonacci</strong><small>Abrió la bóveda</small></span><span class="live-frags"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></span></li>
+            </ol>
+          </div>
+          <div class="mini-phone" aria-hidden="true">
+            <div class="mini-screen">
+              <p class="mini-team"><span class="team-symbol small" style="--team:#2563ff">▲</span>Euler</p>
+              <ol class="mini-vault"><li class="on">7</li><li class="on">1</li><li>?</li><li>?</li><li>?</li></ol>
+              <ol class="rail mini-rail"><li class="done">Descifrar</li><li class="now">Lugar</li><li>Código</li><li>Reto</li></ol>
+              <div class="mini-card"><b>SOL</b><p>Aquí el sol pega fuerte y suena el recreo.</p><span>Confirmar destino</span></div>
+            </div>
+          </div>
+        </figure>
+      </section>
+
+      <div id="resume" class="resume" hidden></div>
+
+      <div class="quest-entry-grid">
+        <div class="quest-side">
+          <section id="join-card" class="obsidian tone-quest entry-card join-card" aria-labelledby="join-title">
+            <div class="entry-heading">
+              <span class="entry-mark" aria-hidden="true"><svg class="icon" viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2z"/></svg></span>
+              <h2 id="join-title">Entrar con mi equipo</h2>
+            </div>
+            <p>Escaneen el QR que proyecta su docente con la cámara del celular. Si les compartieron un enlace, péguenlo aquí.</p>
+            <form id="join-link-form" class="stack">
+              <div class="field">
+                <label for="join-link">Enlace de la sala</label>
+                <input id="join-link" type="url" required autocomplete="off" spellcheck="false" placeholder="https://…">
+              </div>
+              <button class="btn-big btn-light">Entrar <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+            </form>
+          </section>
+
+          <section class="panel quest-rules" aria-labelledby="rules-title">
+            <h2 id="rules-title">Reglas</h2>
+            <dl class="spec-list">
+              <div><dt>Equipos</dt><dd>Un celular por equipo</dd></div>
+              <div><dt>Valor de cada pista</dt><dd>100 → 85 → 70 → 50 → 25 %</dd></div>
+              <div><dt>Intentos por reto</dt><dd>5, con 3 s de espera</dd></div>
+              <div><dt>Sin más intentos</dt><dd>Reciben el fragmento sin puntos</dd></div>
+              <div><dt>Puntaje (0 a 100)</dt><dd>70 retos + 30 estaciones</dd></div>
+              <div><dt>Velocidad</dt><dd>No da puntos</dd></div>
+            </dl>
+          </section>
+        </div>
+
+        <section id="teacher-card" class="panel entry-card teacher-card" aria-labelledby="teacher-title">
+          <h2 id="teacher-title">Crear rally</h2>
+          <p class="panel-lede">Para docentes. Carga la configuración privada del rally (archivo JSON fuera del repositorio) y crea la sala.</p>
+          <form id="create-form" class="stack">
+            <div class="field">
+              <label for="setup">Clave docente</label>
+              <input id="setup" type="password" required autocomplete="off" spellcheck="false">
+              <p class="field-hint">Es la misma clave de Math Duel.</p>
+            </div>
+            <div class="field">
+              <label for="config-file">Configuración del rally (.json)</label>
+              <input id="config-file" type="file" accept="application/json,.json">
+            </div>
+            <details class="config-paste">
+              <summary>O pegar el JSON</summary>
+              <label class="visually-hidden" for="config-text">JSON de configuración</label>
+              <textarea id="config-text" rows="6" spellcheck="false" placeholder='{"title": "…"}'></textarea>
+            </details>
+            <p id="config-summary" class="config-summary" hidden></p>
+            <div class="button-row">
+              <button id="create-button" class="btn-accent">Crear sala</button>
+              <button id="list-button" type="button" class="secondary">Ver mis rallies</button>
+            </div>
+            <p id="create-status" class="form-status" role="status"></p>
+          </form>
+          <ul id="my-rallies" class="rally-list" hidden></ul>
+          <ol class="step-list teacher-steps" aria-label="Preparación del docente">
+            <li><span class="step-icon" aria-hidden="true">1</span><span><strong>Imprime los carteles</strong><small>Cada estación lleva su código de llegada y los datos del reto.</small></span></li>
+            <li><span class="step-icon" aria-hidden="true">2</span><span><strong>Proyecta la sala</strong><small>Cada equipo escanea el QR y elige su nombre.</small></span></li>
+            <li><span class="step-icon" aria-hidden="true">3</span><span><strong>Sigue el rally en vivo</strong><small>Ve qué equipo lleva tiempo sin avanzar, envía avisos y descarga los datos.</small></span></li>
+          </ol>
+        </section>
+      </div>
+    </section>
+
+    <!-- Elegir equipo -->
+    <section id="view-join" class="view" hidden aria-labelledby="pick-title">
+      <h1 id="pick-title" tabindex="-1">¿Cuál es su equipo?</h1>
+      <p class="pick-rally" id="pick-rally"></p>
+      <p class="page-lede">Usen un solo celular por equipo. Si ya entraron desde otro celular, pidan al docente que lo libere.</p>
+      <div id="pick-teams" class="pick-grid"></div>
+      <section id="join-members" class="join-members" hidden aria-labelledby="join-team-title"></section>
+      <p id="pick-status" class="form-status" role="status"></p>
+    </section>
+
+    <!-- Equipo -->
+    <section id="view-team" class="view team-view" hidden aria-labelledby="team-name">
+      <header class="team-bar">
+        <span class="team-symbol" id="team-symbol" aria-hidden="true"></span>
+        <div class="team-id">
+          <h1 id="team-name" tabindex="-1"></h1>
+          <p id="team-members" class="team-members"></p>
+        </div>
+        <button id="team-menu" class="icon-button" type="button" aria-label="Opciones del equipo" aria-haspopup="dialog">
+          <svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="5" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="12" cy="19" r="1.5"/></svg>
+        </button>
+      </header>
+      <div id="team-notice" class="notice-banner" role="alert" hidden></div>
+      <section class="vault" aria-labelledby="vault-title">
+        <div class="vault-head">
+          <h2 id="vault-title" class="vault-title">Bóveda</h2>
+          <p id="team-step" class="team-step"></p>
+        </div>
+        <ol id="vault" class="vault-slots"></ol>
+      </section>
+      <ol id="rail" class="rail" aria-label="Pasos de esta estación" hidden></ol>
+      <div id="feedback" class="feedback" role="status" aria-live="polite"></div>
+      <div id="stage" class="stage"></div>
+      <section id="roles" class="roles" hidden aria-labelledby="roles-title">
+        <h2 id="roles-title">Roles en esta etapa</h2>
+        <ul id="roles-list"></ul>
+      </section>
+    </section>
+
+    <!-- Monitor docente -->
+    <section id="view-teacher" class="view teacher-view" hidden aria-labelledby="monitor-title">
+      <div class="monitor-head">
+        <div>
+          <h1 id="monitor-title" tabindex="-1"></h1>
+          <p class="monitor-meta"><span class="monitor-role">Monitor docente</span><span id="monitor-phase" class="phase-pill"></span><span id="monitor-clock" class="monitor-clock"></span></p>
+        </div>
+        <div class="monitor-actions" id="monitor-actions"></div>
+      </div>
+
+      <section id="room-panel" class="panel room-panel" aria-labelledby="room-title" hidden>
+        <div class="room-copy">
+          <h2 id="room-title">Sala abierta</h2>
+          <p>Cada equipo escanea el QR con un celular y elige su nombre. Proyecta la vista del proyector para que todos lo vean.</p>
+          <div class="button-row">
+            <a id="projector-link" class="btn btn-accent" target="_blank" rel="noopener">Abrir proyector</a>
+            <button id="copy-room" type="button" class="secondary">Copiar enlace de la sala</button>
+            <a id="student-link" class="btn secondary" target="_blank" rel="noopener">Probar vista de equipo</a>
+          </div>
+          <p class="field-hint">Guarda este navegador: el monitor recuerda la sesión. También puedes recuperarla con tu clave docente en «Ver mis rallies».</p>
+        </div>
+        <img id="room-qr" class="room-qr" alt="Código QR para entrar a la sala" width="220" height="220" hidden>
+      </section>
+
+      <div class="monitor-grid">
+        <section aria-labelledby="teams-title">
+          <h2 id="teams-title" class="section-title">Equipos</h2>
+          <div id="monitor-teams" class="monitor-teams"></div>
+        </section>
+        <aside class="monitor-side">
+          <section class="panel" aria-labelledby="announce-title">
+            <h2 id="announce-title" class="section-title">Aviso a todos los equipos</h2>
+            <form id="announce-form" class="stack">
+              <label class="visually-hidden" for="announce-text">Texto del aviso</label>
+              <textarea id="announce-text" rows="2" maxlength="280" placeholder="Faltan 10 minutos"></textarea>
+              <div class="button-row">
+                <button>Enviar aviso</button>
+                <button id="clear-announce" type="button" class="secondary">Quitar aviso</button>
+              </div>
+            </form>
+          </section>
+          <section class="panel" aria-labelledby="tools-title">
+            <h2 id="tools-title" class="section-title">Materiales y datos</h2>
+            <div class="tool-list">
+              <button id="print-button" type="button" class="secondary">Imprimir carteles y hoja de respuestas</button>
+              <button id="export-button" type="button" class="secondary">Descargar datos (CSV)</button>
+            </div>
+          </section>
+          <section class="panel" aria-labelledby="feed-title">
+            <h2 id="feed-title" class="section-title">Actividad reciente</h2>
+            <ol id="feed" class="feed"></ol>
+          </section>
+        </aside>
+      </div>
+    </section>
+
+    <!-- Proyector -->
+    <section id="view-projector" class="view projector-view" hidden aria-labelledby="proj-title">
+      <div class="proj-head">
+        <h1 id="proj-title"></h1>
+        <div class="proj-side">
+          <p class="proj-brand"><img src="../../assets/logo-miguel-millan.png" width="30" height="30" alt="">Math Quest</p>
+          <div class="proj-clock" id="proj-clock"></div>
+        </div>
+      </div>
+      <div id="proj-notice" class="notice-banner proj-notice" role="alert" hidden></div>
+      <div id="proj-body"></div>
+    </section>
+  </main>
+
+  <!-- Materiales para imprimir -->
+  <div id="print-root" class="print-root" hidden></div>
+
+  <dialog id="confirm-dialog" class="quest-dialog" aria-labelledby="confirm-title">
+    <form method="dialog">
+      <h2 id="confirm-title"></h2>
+      <p id="confirm-text"></p>
+      <div class="button-row">
+        <button value="cancel" class="secondary">Cancelar</button>
+        <button value="ok" id="confirm-ok">Confirmar</button>
+      </div>
+    </form>
+  </dialog>
+</body>
+</html>

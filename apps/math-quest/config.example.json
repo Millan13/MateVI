@@ -1,0 +1,161 @@
+{
+  "title": "Rally de demostración",
+  "story": "Ejemplo ficticio para probar Math Quest sin desplazamientos. Los códigos y respuestas de este archivo son públicos: no lo uses en clase.",
+  "teams": [
+    {
+      "name": "Curie",
+      "symbol": "●",
+      "color": "Rojo",
+      "members": []
+    },
+    {
+      "name": "Turing",
+      "symbol": "▲",
+      "color": "Azul",
+      "members": []
+    }
+  ],
+  "stations": [
+    {
+      "id": "A1",
+      "order": 1,
+      "name": "Pizarrón",
+      "code": "DEMO1",
+      "fragment": "4",
+      "material": "Datos del pizarrón\n$f(x) = x^2 + 1$",
+      "navigation": {
+        "variants": [
+          {
+            "prompt": "Descifren la palabra clave: cada resultado es una letra de la tabla.\n1. $2 + 2$\n2. $3 \\cdot 3$",
+            "type": "word",
+            "answer": "DI",
+            "hints": [
+              "El primer resultado es 4: la letra D.",
+              "La palabra es D-I."
+            ]
+          }
+        ],
+        "clue": "Busquen donde el docente escribe la clase.",
+        "places": [
+          "pizarra",
+          "pizarron",
+          "frente del salón"
+        ],
+        "reveal": "Pizarrón, al frente del salón."
+      },
+      "challenge": {
+        "variants": [
+          {
+            "prompt": "Calculen $f(3)$ con los datos del cartel.",
+            "type": "integer",
+            "answer": "10",
+            "hints": [
+              "Sustituyan $x = 3$.",
+              "$3^2 + 1$."
+            ]
+          },
+          {
+            "prompt": "Calculen $f(-2)$ con los datos del cartel.",
+            "type": "integer",
+            "answer": "5",
+            "hints": [
+              "Sustituyan $x = -2$.",
+              "$(-2)^2 + 1$."
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "B2",
+      "order": 2,
+      "name": "Ventana",
+      "code": "DEMO2",
+      "fragment": "2",
+      "material": "Datos de la ventana\nUna recta pasa por $(0, 1)$ y $(2, 5)$.",
+      "navigation": {
+        "variants": [
+          {
+            "prompt": "Descifren la palabra clave: cada resultado es una letra de la tabla.\n1. $1 + 1$\n2. $\\sqrt{1}$",
+            "type": "word",
+            "answer": "BA",
+            "hints": [
+              "El primer resultado es 2: la letra B.",
+              "La palabra es B-A."
+            ]
+          }
+        ],
+        "clue": "Busquen por donde entra la luz del día.",
+        "places": [
+          "ventanas",
+          "ventanal",
+          "junto a la ventana"
+        ],
+        "reveal": "Ventana, al fondo del salón."
+      },
+      "challenge": {
+        "variants": [
+          {
+            "prompt": "¿Cuál es la pendiente de la recta del cartel?",
+            "type": "integer",
+            "answer": "2",
+            "hints": [
+              "Pendiente = cambio en $y$ entre cambio en $x$.",
+              "$\\frac{5 - 1}{2 - 0}$."
+            ]
+          },
+          {
+            "prompt": "¿Cuánto vale $y$ cuando $x = 4$ en la recta del cartel?",
+            "type": "integer",
+            "answer": "9",
+            "hints": [
+              "La recta es $y = 2x + 1$.",
+              "$2 \\cdot 4 + 1$."
+            ]
+          }
+        ]
+      }
+    }
+  ],
+  "final": {
+    "code": "DEMOFIN",
+    "place": "Escritorio del docente",
+    "intro": "La bóveda se abrió. Queda un último candado.",
+    "variants": [
+      {
+        "prompt": "¿Cuántos múltiplos de 3 hay entre 1 y 30?",
+        "type": "integer",
+        "answer": "10",
+        "hints": [
+          "Dividan 30 entre 3."
+        ]
+      },
+      {
+        "prompt": "¿Cuántos múltiplos de 5 hay entre 1 y 50?",
+        "type": "integer",
+        "answer": "10",
+        "hints": [
+          "Dividan 50 entre 5."
+        ]
+      }
+    ]
+  },
+  "scoring": {
+    "academic": 70,
+    "stations": 30
+  },
+  "weights": {
+    "navigation": 0.5,
+    "station": 1,
+    "final": 2
+  },
+  "hintFactors": [
+    1,
+    0.85,
+    0.7,
+    0.5,
+    0.25
+  ],
+  "maxAttempts": 5,
+  "cooldownSeconds": 3
+}
