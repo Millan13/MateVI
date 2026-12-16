@@ -884,6 +884,7 @@ function finishedCard(data, me) {
   const mine = data.teams.find((t) => t.id === me.id);
   const score = mine?.score;
   return h("article", { class: "stage-card done finale" },
+    h("img", { class: "finale-logo", src: "../../assets/logo-miguel-millan.png", width: "52", height: "52", alt: "Logo del profesor Miguel Angel Millan Dorado" }),
     me.code ? codeDigits(me.code) : null,
     h("h2", {}, me.code ? "¡Abrieron la bóveda!" : data.phase === "finished" ? "¡Gracias por jugar!" : "¡Terminaron!"),
     h("p", { class: "finale-note" }, data.phase === "finished" ? "El rally terminó. Gracias por jugar." : "Esperen a que el docente cierre el rally."),

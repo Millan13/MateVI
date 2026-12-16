@@ -138,12 +138,16 @@ Las [definiciones SQL recuperadas](../../docs/math-duel-rpc.sql) documentan las 
   - Estilos compartidos en `assets/games.css` (`body.game`): hielo, tinta marino, azul eléctrico, cielo y oro. La ronda vive en un escenario azul con reloj y barra de tiempo (se pone en alerta a los 10 s), tarjeta «tú vs rival» con iniciales y puntos, o «Reto individual» si toca descanso.
   - Bajo el botón de envío se recuerdan los puntos: 1 primer acierto, 0.50 segundo acierto, o 1 punto en el reto individual.
   - Corrección: al abrir una sala, `closeRoom` borraba el número del reloj y la ronda no se mostraba. Ahora limpia `#clock-num` y `#versus`.
-  - Los recursos llevan `?v=marea-2` para que los celulares no usen una copia vieja.
+  - Los recursos llevan `?v=verde-1` para que los celulares no usen una copia vieja.
 - Simulación del grupo 6010 (2026-12-14) en Chrome sin interfaz contra el servidor simulado local, con la lista real de 21 alumnos y un banco real de 21 reactivos generado por `build_topic_bank` (no toca el historial de Supabase):
   - 12 temas: 9 de 6.º (evaluación, composición, dominio y rango, clasificación gráfica, límites por evaluación, indeterminados y al infinito, continuidad y derivadas inmediatas) y 3 de 4.º (factorización, productos notables y leyes de exponentes). 15 de las 21 rondas son de 6.º.
   - 2 alumnos juegan en celulares de 390 px y 19 por RPC con distintos niveles de acierto y algunas faltas de respuesta.
   - **15 de 15 comprobaciones pasaron**: 21 rondas jugadas, la tendencia del límite aparece debajo de «lím», solo hay puntos 1, 0.50 o 0, cada alumno tiene exactamente un reto individual y el análisis final carga.
   - Los temas elegidos se reparten por igual, así que con 12 temas solo unas 2 rondas son de derivadas. Para darles más peso, elige menos temas.
   - Prueba del flujo general (4010, 4 alumnos y 3 rondas) tras el rediseño: 13 de 13.
+- Rediseño «Verde» (2026-12-16, rama `feature/verde-verve`), inspirado en el lenguaje visual de Verve:
+  - Tokens en `assets/games.css`: gris claro, tarjetas blancas muy redondeadas, objetos negros (la ronda, el reloj) y un solo acento menta. `--accent` (#0a7a5b) es para texto y bordes con contraste AA; `--action` (#14b88a) es para rellenos con texto negro. Fuente Plus Jakarta Sans.
+  - La opción elegida en opción múltiple se marca en negro; el segundo acierto se muestra en oro claro.
+  - Pruebas tras el cambio: flujo general 13 de 13 y simulación de 6010 con 21 alumnos 15 de 15. Recursos con `?v=verde-1`.
 - Antes de usar estudiantes reales, endurecer las RPC con una migración versionada. Validar el banco también en el servidor, limitar el estado que recibe cada rol y publicar los puntos únicamente al cerrar la ronda. Hoy el estado devuelve los nombres y los puntos acumulados a todo participante autenticado, incluso durante la ronda. Incluir el identificador de ronda en los envíos para distinguir una solicitud demorada y devolver un error explícito al ejecutar una acción en una fase o con un rol incorrecto.
 - Después, incorporar el proyector con credencial de solo lectura, Realtime y Presence y exportación CSV. Validar la reconexión, el vencimiento, los envíos concurrentes y una prueba de aula con unos 25 dispositivos.

@@ -1,8 +1,8 @@
 import { integerPattern, readBank } from "./bank.js?v=rondas-1";
 import { isConnectionError, rpc, rpcWithRetry } from "./rpc.js?v=conexion-1";
-import { schoolTopics } from "./topics.js?v=marea-2";
-import { renderTournamentReport } from "./report.js?v=marea-2";
-import { math, questionPrompt } from "./question.js?v=marea-2";
+import { schoolTopics } from "./topics.js?v=verde-1";
+import { renderTournamentReport } from "./report.js?v=verde-1";
+import { math, questionPrompt } from "./question.js?v=verde-1";
 
 const $ = (id) => document.getElementById(id);
 const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;

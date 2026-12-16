@@ -1,7 +1,7 @@
-/* Math Duel · Marea (tokens en assets/games.css). La ronda vive en un escenario azul cobalto con reloj eléctrico;
-   el primer lugar va en oro, los aciertos en menta. Lo demás, superficies claras con bisel. */
+/* Math Duel · Verde (tokens en assets/games.css). La ronda vive en una tarjeta negra con reloj y barra menta;
+   el primer acierto va en menta, el segundo en oro claro. Lo demás, tarjetas blancas sobre gris claro. */
 
-.duel { --duel-win: #3ee0a8; --duel-credit: #8fc8ff; }
+.duel { --duel-win: #3ee0a8; --duel-credit: #ffd76a; }
 .panel-lede { max-width: 56ch; margin-top: 6px; color: var(--muted); }
 .optional { color: var(--muted); font-weight: 400; }
 
@@ -24,7 +24,7 @@
   width: 70%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(99 179 255 / .38), transparent);
+  background: radial-gradient(closest-side, rgb(62 224 168 / .38), transparent);
 }
 .duel-stage::after {
   content: "";
@@ -341,7 +341,7 @@
   font-weight: 500;
   font-variant-numeric: tabular-nums;
 }
-#phase::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgb(37 99 255 / .18); }
+#phase::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: var(--accent); box-shadow: 0 0 0 3px rgb(20 184 138 / .18); }
 #phase:empty { display: none; }
 #room h2 { font-size: 1.5rem; }
 #round-message, #attendance { margin-top: 6px; color: var(--muted); }
@@ -359,7 +359,7 @@
   background: var(--g) padding-box, var(--rim-dark) border-box;
   color: var(--on-dark);
   isolation: isolate;
-  box-shadow: 0 50px 90px -60px rgb(15 11 39 / .9);
+  box-shadow: 0 50px 90px -60px rgb(6 7 9 / .9);
 }
 .round-panel::before {
   content: "";
@@ -369,7 +369,7 @@
   width: 70%;
   aspect-ratio: 1;
   border-radius: 50%;
-  background: radial-gradient(closest-side, rgb(99 179 255 / .3), transparent);
+  background: radial-gradient(closest-side, rgb(62 224 168 / .3), transparent);
   pointer-events: none;
 }
 .round-panel { display: grid; grid-template-columns: minmax(0, 1fr) auto; column-gap: 20px; align-content: start; }
@@ -396,7 +396,7 @@
 }
 .clock[hidden] { display: none; }
 .clock-bar { display: block; width: 100%; min-width: 120px; height: 8px; overflow: hidden; border-radius: 999px; background: rgb(255 255 255 / .14); }
-.clock-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--sky), #4d8bff); transform-origin: left; transition: transform .3s linear, background .3s; }
+.clock-bar i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--sky), var(--action)); transform-origin: left; transition: transform .3s linear, background .3s; }
 .clock.hurry #clock-num { color: #ffb3a8; }
 .clock.hurry .clock-bar i { background: linear-gradient(90deg, #ff8f7f, var(--coral)); }
 @media (prefers-reduced-motion: no-preference) {
@@ -416,7 +416,7 @@
   padding: 14px 12px;
   border: 1px solid transparent;
   border-radius: 24px;
-  background: rgb(5 13 38 / .38) padding-box, var(--rim-dark) border-box;
+  background: rgb(6 7 9 / .38) padding-box, var(--rim-dark) border-box;
 }
 .versus[hidden] { display: none; }
 .versus-side { display: grid; justify-items: center; gap: 4px; min-width: 0; text-align: center; }
@@ -434,7 +434,7 @@
   font-weight: 700;
   box-shadow: 0 0 0 3px rgb(255 255 255 / .12), 0 12px 22px -12px rgb(0 0 0 / .8);
 }
-.versus-side.mine .versus-avatar { background: var(--g-action); }
+.versus-side.mine .versus-avatar { background: var(--g-action); color: var(--on-action); }
 .versus-side.solo strong { white-space: normal; }
 .versus-mark { color: var(--sky); font-size: .82rem; font-weight: 800; letter-spacing: .06em; }
 
@@ -442,7 +442,7 @@
 .points-note { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin: 2px 0 0; }
 .points-note span { padding: 9px 12px; border-radius: 16px; background: var(--bg); color: var(--muted); font-size: .84rem; line-height: 1.25; }
 .points-note b { display: block; color: var(--ink); font-size: 1.15rem; font-variant-numeric: tabular-nums; }
-.points-note .gold b { color: #a86a00; }
+.points-note .gold b { color: var(--accent); }
 .answer-done { font-weight: 600; }
 
 .prompt {
@@ -672,15 +672,15 @@
   align-items: center;
   gap: 12px;
   padding: 10px 16px;
-  border: 1px solid var(--border-strong);
-  border-radius: 16px;
+  border: 1px solid var(--border);
+  border-radius: 18px;
   background: var(--surface);
   cursor: pointer;
   transition: border-color .15s, background-color .15s, box-shadow .15s;
 }
-.duel .option:hover { border-color: var(--accent); }
-.duel .option:has(input:checked) { border-color: var(--accent); background: var(--accent-soft); box-shadow: 0 0 0 1px var(--accent), 0 0 0 5px rgb(37 99 255 / .14); }
-.duel .option input { accent-color: var(--accent); }
+.duel .option:hover { border-color: var(--ink); }
+.duel .option:has(input:checked) { border-color: var(--ink); background: var(--ink); color: #fff; }
+.duel .option input { accent-color: var(--action); }
 .duel .option > span { min-width: 0; overflow-x: auto; font-size: 1.08rem; }
 #answer { max-width: 100%; min-height: 60px; font-size: 1.5rem; font-variant-numeric: tabular-nums; }
 
