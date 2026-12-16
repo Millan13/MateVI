@@ -1,28 +1,34 @@
-/* MateVI · Juegos (Math Duel y Math Quest) · Marea.
-   Mundo propio de los juegos: blanco hielo, tinta azul marino, acción en azul eléctrico y objetos de azul profundo.
-   Acentos: oro para fragmentos y premios, menta para aciertos, coral para errores.
+@import url("https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400..800&display=swap");
+/* MateVI · Juegos (Math Duel y Math Quest) · Verde.
+   Inspirado en el lenguaje de Verve: gris claro, tarjetas blancas muy redondeadas, objetos negros protagonistas
+   y un solo acento menta para la acción. El oro queda para fragmentos y premios; el coral, para errores.
    Se carga después de site.css y sólo en las páginas con body.game. */
 
 body.game {
-  --bg: #eef3fa;
+  --font: "Plus Jakarta Sans", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+  --bg: #f1f1f4;
   --surface: #fff;
-  --surface-2: #e6edf7;
-  --surface-3: #d9e3f1;
-  --border: #dde5f0;
-  --border-strong: #c3cfe0;
-  --ink: #0b1630;
-  --ink-hover: #18284d;
-  --muted: #536079;
-  --subtle: #8390a8;
+  --surface-2: #ececf0;
+  --surface-3: #e1e1e7;
+  --border: #e5e5eb;
+  --border-strong: #cfcfd8;
+  --ink: #0e0e12;
+  --ink-hover: #26262e;
+  --muted: #5b5b68;
+  --subtle: #8a8a97;
 
-  --accent: #2563ff;
-  --accent-strong: #1747d6;
-  --accent-soft: #e4ecff;
-  --sky: #63b3ff;
-  --sky-soft: #e3f2ff;
+  /* --accent es para texto y bordes (contraste AA sobre blanco); --action, para rellenos con texto negro. */
+  --accent: #0a7a5b;
+  --accent-strong: #07624a;
+  --accent-soft: #daf6ec;
+  --action: #14b88a;
+  --action-hover: #10a47b;
+  --on-action: #0e0e12;
+  --sky: #3ee0a8;
+  --sky-soft: #e6f7f0;
   --mint: #14b88a;
-  --success: #0b8a66;
-  --success-soft: #dcf6ec;
+  --success: #0a7a5b;
+  --success-soft: #daf6ec;
   --warning: #8a5a00;
   --warning-soft: #fff3d6;
   --coral: #ff6b57;
@@ -34,73 +40,68 @@ body.game {
   --gold-ink: #3a2400;
   --gold-tint: #fff4d6;
 
-  --rim: linear-gradient(160deg, #fff 0%, #e2e9f4 42%, #cdd8e8 100%);
-  --rim-dark: linear-gradient(160deg, rgb(160 200 255 / .42) 0%, rgb(255 255 255 / .08) 40%, rgb(255 255 255 / .03) 100%);
-  --lift: 0 1px 0 rgb(255 255 255 / .9) inset, 0 30px 60px -44px rgb(11 30 70 / .42);
-  --lift-hover: 0 1px 0 rgb(255 255 255 / .9) inset, 0 42px 72px -40px rgb(11 30 70 / .5);
-  --glow: 0 14px 30px -14px rgb(37 99 255 / .75);
+  --rim: linear-gradient(#fff, #fff);
+  --rim-dark: linear-gradient(rgb(255 255 255 / .07), rgb(255 255 255 / .03));
+  --lift: 0 26px 50px -38px rgb(14 14 18 / .34);
+  --lift-hover: 0 34px 60px -38px rgb(14 14 18 / .42);
+  --glow: 0 12px 22px -16px rgb(14 14 18 / .45);
 
-  /* Objetos de azul profundo: escenario, bóveda, proyector, reloj. */
-  --g-ink: linear-gradient(155deg, #1d3b7d 0%, #0c1c46 52%, #050d26 100%);
-  --g-juegos: linear-gradient(155deg, #2a4fd8 0%, #10257a 48%, #060f3a 100%);
-  --g-quest: linear-gradient(155deg, #13527f 0%, #0a2a4c 48%, #04142a 100%);
-  --g-action: linear-gradient(180deg, #3b78ff 0%, #2158f0 100%);
-  --hue-juegos: #8fb6ff;
+  /* Objetos negros: escenario, bóveda, proyector, reloj. Un rastro de menta arriba a la derecha. */
+  --g-ink: radial-gradient(120% 90% at 85% 0%, #17362c 0%, #111316 48%, #0a0a0d 100%);
+  --g-juegos: radial-gradient(120% 90% at 85% 0%, #173a2f 0%, #111316 48%, #0a0a0d 100%);
+  --g-quest: radial-gradient(120% 90% at 85% 0%, #1b3a30 0%, #121417 46%, #0a0a0d 100%);
+  --g-action: linear-gradient(var(--action), var(--action));
+  --hue-juegos: #3ee0a8;
   --hue-quest: #ffc53d;
-  --on-dark: #f2f6ff;
-  --on-dark-muted: rgb(226 236 255 / .74);
-  --on-dark-line: rgb(190 214 255 / .18);
+  --on-dark: #f4f4f6;
+  --on-dark-muted: rgb(232 232 238 / .72);
+  --on-dark-line: rgb(255 255 255 / .12);
 
-  background:
-    radial-gradient(1100px 520px at 85% -8%, rgb(99 179 255 / .22), transparent 70%),
-    radial-gradient(900px 480px at -10% 0%, rgb(37 99 255 / .1), transparent 70%),
-    var(--bg) fixed;
-  background-repeat: no-repeat;
+  background: var(--bg);
+  font-family: var(--font);
 }
-body.game ::selection { background: #cfe0ff; color: var(--ink); }
-body.game .site-header { border-bottom-color: rgb(11 22 48 / .06); background: rgb(238 243 250 / .76); }
-body.game .site-nav a { color: #2c3a56; }
-body.game .site-nav a:hover { background: rgb(37 99 255 / .08); color: var(--ink); }
+body.game ::selection { background: #c4f0df; color: var(--ink); }
+body.game { caret-color: var(--accent); }
+body.game .site-header { border-bottom-color: rgb(14 14 18 / .06); background: rgb(241 241 244 / .82); }
+body.game .site-nav a { color: #3a3a46; }
+body.game .site-nav a:hover { background: rgb(14 14 18 / .06); color: var(--ink); }
 body.game .site-nav a[aria-current="page"] { background: var(--ink); color: #fff; }
-body.game { scrollbar-color: #b8c6dc transparent; }
+body.game { scrollbar-color: #c4c4ce transparent; }
 
-/* Botones: la acción principal es azul eléctrico con brillo; el resto, blanco con filo. */
+/* Botones en píldora: la acción principal es menta con texto negro; la secundaria, negra o blanca. */
 /* Especificidad baja a propósito: las clases de cada juego (.hint-button, .icon-button…) deben poder reemplazarla. */
-:where(body.game) :is(button, .btn) { border-color: var(--ink); background: var(--ink); }
+:where(body.game) :is(button, .btn) { border-color: var(--ink); border-radius: 999px; background: var(--ink); font-weight: 650; }
 :where(body.game) :is(button, .btn):hover:not(:disabled) { border-color: var(--ink-hover); background: var(--ink-hover); }
 body.game :is(.btn-accent, .btn-primary) {
-  border-color: transparent;
-  background: var(--g-action) padding-box, linear-gradient(180deg, #7aa6ff, #1d4fe0) border-box;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .28), var(--glow);
-  color: #fff;
+  border-color: var(--action);
+  background: var(--action);
+  box-shadow: var(--glow);
+  color: var(--on-action);
 }
-body.game :is(.btn-accent, .btn-primary):hover:not(:disabled) {
-  border-color: transparent;
-  background: linear-gradient(180deg, #4a84ff, #1f53e8) padding-box, linear-gradient(180deg, #8db3ff, #1a47d0) border-box;
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / .3), 0 18px 34px -14px rgb(37 99 255 / .85);
-}
-body.game :is(.btn-accent, .btn-primary):active:not(:disabled) { transform: scale(.97); box-shadow: inset 0 1px 0 rgb(255 255 255 / .2), 0 8px 18px -10px rgb(37 99 255 / .8); }
+body.game :is(.btn-accent, .btn-primary):hover:not(:disabled) { border-color: var(--action-hover); background: var(--action-hover); color: var(--on-action); }
+body.game :is(.btn-accent, .btn-primary):active:not(:disabled) { transform: scale(.97); box-shadow: 0 6px 12px -10px rgb(14 14 18 / .5); }
 body.game :is(.secondary, .btn-secondary) { border-color: var(--border-strong); background: var(--surface); color: var(--ink); }
-body.game :is(.secondary, .btn-secondary):hover:not(:disabled) { border-color: var(--accent); background: var(--surface); color: var(--accent-strong); }
-body.game button:disabled, body.game .btn[aria-disabled="true"] { border-color: var(--border); background: var(--surface-2); box-shadow: none; color: #7d8aa2; }
+body.game :is(.secondary, .btn-secondary):hover:not(:disabled) { border-color: var(--ink); background: var(--surface); color: var(--ink); }
+body.game button:disabled, body.game .btn[aria-disabled="true"] { border-color: var(--border); background: var(--surface-2); box-shadow: none; color: #6f6f7c; }
 body.game .btn-light { border-color: #fff; background: #fff; color: var(--ink); box-shadow: 0 10px 24px -14px rgb(0 0 0 / .5); }
-body.game .btn-light:hover:not(:disabled) { border-color: #e6eeff; background: #e6eeff; }
-body.game .btn-glass { border-color: rgb(190 214 255 / .32); background: rgb(255 255 255 / .08); color: #fff; }
-body.game .btn-glass:hover:not(:disabled) { border-color: rgb(190 214 255 / .6); background: rgb(255 255 255 / .14); }
+body.game .btn-light:hover:not(:disabled) { border-color: var(--sky-soft); background: var(--sky-soft); }
+body.game .btn-glass { border-color: rgb(255 255 255 / .24); background: rgb(255 255 255 / .08); color: #fff; }
+body.game .btn-glass:hover:not(:disabled) { border-color: rgb(255 255 255 / .5); background: rgb(255 255 255 / .14); }
 body.game .btn-ghost { border-color: transparent; background: transparent; color: var(--ink); }
-body.game .btn-ghost:hover:not(:disabled) { border-color: transparent; background: rgb(37 99 255 / .07); }
+body.game .btn-ghost:hover:not(:disabled) { border-color: transparent; background: rgb(14 14 18 / .06); }
 
 /* Campos */
-body.game :is(input, textarea, select) { border-color: var(--border-strong); }
-body.game :is(input, textarea, select):hover { border-color: #9fb1cc; }
-body.game :is(input, textarea, select):focus-visible { border-color: var(--accent); box-shadow: 0 0 0 4px rgb(37 99 255 / .18); }
-body.game input::placeholder, body.game textarea::placeholder { color: #6b7894; }
+body.game :is(input, textarea, select) { border-color: var(--border-strong); border-radius: 18px; }
+body.game :is(input, textarea, select):hover { border-color: #a9a9b6; }
+body.game :is(input, textarea, select):focus-visible { border-color: var(--accent); box-shadow: 0 0 0 4px rgb(20 184 138 / .22); }
+body.game input::placeholder, body.game textarea::placeholder { color: #676774; }
 body.game input[type="file"]::file-selector-button { border-color: var(--border-strong); background: var(--surface-2); }
 body.game :focus-visible { outline-color: var(--accent); }
+body.game input[type="radio"], body.game input[type="checkbox"] { accent-color: var(--action); }
 
 /* Superficies */
 body.game :is(.bezel, .panel) { box-shadow: var(--lift); }
-body.game .game-chip { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: #2c3a56; }
+body.game .game-chip { background: var(--surface); box-shadow: inset 0 0 0 1px var(--border); color: #3a3a46; }
 body.game .game-chip i { background: var(--mint); box-shadow: 0 0 0 3px rgb(20 184 138 / .18); }
 body.game .step-icon { background: var(--accent-soft); color: var(--accent-strong); font-weight: 650; font-variant-numeric: tabular-nums; }
 body.game .link-arrow { color: var(--accent-strong); }

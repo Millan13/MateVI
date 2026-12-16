@@ -41,7 +41,7 @@ function questionDiagram(diagram) {
   const observer = new ResizeObserver(() => {
     if (canvas.clientWidth <= 70) return;
     window.plot(canvas, [-2, 2, low - padding, high + padding], ({ curve: draw, dot }) => {
-      draw(fn, "#214da3", left, 2);
+      draw(fn, "#0a7a5b", left, 2);
       if (curve === "root") dot(0, fn(0));
     });
   });

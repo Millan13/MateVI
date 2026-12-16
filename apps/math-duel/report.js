@@ -1,4 +1,4 @@
-import { schoolTopics } from "./topics.js?v=marea-2";
+import { schoolTopics } from "./topics.js?v=verde-1";
 
 const integer = new Intl.NumberFormat("es-MX");
 const decimal = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

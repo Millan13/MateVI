@@ -208,6 +208,7 @@ Cada reto tiene `prompt`, `type` (`integer` o `word`), `answer` y `hints[]`. El 
 
 ## Historial
 
+- 2026-12-16: rediseño visual «Verde» inspirado en Verve: bóveda negra con fragmentos de oro, barra de pasos negra fija abajo del celular (se oculta mientras escriben), avisos y lugar confirmado en menta, y el logo del profesor en la firma del celular, la tarjeta final y el proyector. Sin cambios de lógica ni de backend. Pruebas: unitarias 13 de 13 y recorrido completo 20 de 20.
 - 2026-12-14: integrantes por equipo, confirmación del lugar con sinónimos y faltas de ortografía (migración `20261215045633`) y rediseño visual «Marea» (azul y blanco).
 - 2026-12-13: rediseño visual «Porcelana y bisel» (bronce y oro), sin cambios de lógica ni de backend.
 - 2026-12-12: primera versión. Backend `math_quest`, vistas de equipo, docente y proyector, carteles imprimibles, banco «El código perdido» y pruebas locales.
