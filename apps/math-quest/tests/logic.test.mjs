@@ -130,3 +130,27 @@ test("integrantes: espacios, vacíos, repetidos y máximo", async () => {
   assert.deepEqual(normalizeMembers(["  Ana  López ", "", "ana lópez", "Luis"]), ["Ana López", "Luis"]);
   assert.equal(normalizeMembers(Array.from({ length: 12 }, (_, i) => `A${i}`)).length, 8);
 });
+
+test("cifrados de navegación: marcador, códigos y decodificación", async () => {
+  const { parseCipher, cipherCode, decodeCipher } = await import("../logic.js");
+  assert.deepEqual(parseCipher("[cifrado: Polibio]\nDescifren\n1. $2+2$"), { cipher: "polibio", prompt: "Descifren\n1. $2+2$" });
+  assert.deepEqual(parseCipher("Descifren"), { cipher: "a1z26", prompt: "Descifren" });
+  assert.equal(parseCipher("[cifrado: otro]\nX").cipher, "a1z26");
+  const word = (cipher, w) => [...w].map((l) => cipherCode(cipher, l));
+  assert.deepEqual(word("polibio", "JAZMIN"), [24, 11, 55, 32, 24, 33]);
+  assert.deepEqual(word("teclado", "QUEST"), [72, 82, 32, 74, 81]);
+  assert.deepEqual(word("a1z26", "MATE"), [13, 1, 20, 5]);
+  assert.deepEqual(word("espejo", "AZ"), [26, 1]);
+  assert.equal(cipherCode("polibio", "J"), 24);
+  assert.equal(cipherCode("polibio", "Z"), 55);
+  assert.equal(decodeCipher("teclado", [72, 82, 32, 74, 81]), "QUEST");
+  assert.equal(decodeCipher("polibio", [24, 11, 55, 32, 24, 33]), "IAZMIN");
+  assert.equal(decodeCipher("espejo", [26, 1]), "AZ");
+});
+
+test("densidad del cartel: las fracciones cuentan como renglones altos", async () => {
+  const { posterDensity } = await import("../logic.js");
+  assert.equal(posterDensity("Estante secreto\n6 libros de matemáticas\n4 libros de historia"), "");
+  assert.equal(posterDensity("Datos\n$f(x) = \\dfrac{x^2 - 16}{x - 4}$\n$g(x) = \\dfrac{\\sqrt{x + 5} - 3}{x - 4}$\n$h(x) = \\dfrac{6x^2 + x}{2x^2 - 7}$\nNota final $\\frac{0}{0}$"), "compact");
+  assert.equal(posterDensity("Datos\n$f(x) = x^3 - 6x^2$\n$g(x) = 4\\sqrt{x}$\nNota"), "dense");
+});

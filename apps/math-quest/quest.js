@@ -2,8 +2,8 @@ import { rpc, isConnectionError } from "../math-duel/rpc.js";
 import {
   STAGES, PHASES, ROLE_HELP, teamColor, rolesFor, formatPoints, formatPercent, formatClock, minutesSince,
   parseHash, buildLink, normalizeAnswer, normalizeCode, toggleSign, splitMath, summarizeConfig, toCSV,
-  describeEvent, isUUID, normalizeMembers, MAX_MEMBERS,
-} from "./logic.js";
+  describeEvent, isUUID, normalizeMembers, MAX_MEMBERS, CIPHERS, parseCipher, cipherCode, POLYBIUS_ROWS, KEYPAD_KEYS, posterDensity,
+} from "./logic.js?v=verde-2";
 
 const $ = (id) => document.getElementById(id);
 const POLL_MS = 2000;
@@ -659,17 +659,38 @@ function challengeCard(data, me) {
       me.code ? codeDigits(me.code) : null));
   }
 
-  card.append(h("div", { class: "prompt-block" }, rich(ch.prompt)));
-
-  if (ch.kind === "navigation") {
-    card.append(h("details", { class: "cipher", open: true },
-      h("summary", {}, "Tabla A = 1 … Z = 26"),
-      h("ol", { class: "cipher-grid" }, Array.from({ length: 26 }, (_, i) =>
-        h("li", {}, h("b", {}, String.fromCharCode(65 + i)), h("span", {}, i + 1))))));
-  }
+  const nav = ch.kind === "navigation" ? parseCipher(ch.prompt) : null;
+  card.append(h("div", { class: "prompt-block" }, rich(nav ? nav.prompt : ch.prompt)));
+  if (nav) card.append(cipherTable(nav.cipher));
 
   card.append(attemptsLine(ch), hintsBlock(ch), answerForm(ch));
   return card;
+}
+
+// Tabla de apoyo del cifrado de navegación.
+function cipherTable(cipher) {
+  const info = CIPHERS[cipher];
+  let body;
+  if (cipher === "polibio") {
+    const head = h("tr", {}, h("th", { scope: "col" }, h("span", { class: "visually-hidden" }, "Fila")),
+      ...[1, 2, 3, 4, 5].map((c) => h("th", { scope: "col" }, c)));
+    body = h("table", { class: "cipher-table polybius" },
+      h("caption", { class: "visually-hidden" }, "Cuadro de Polibio: filas y columnas del 1 al 5"),
+      h("thead", {}, head),
+      h("tbody", {}, POLYBIUS_ROWS.map((row, r) => h("tr", {}, h("th", { scope: "row" }, r + 1),
+        ...[...row].map((letter) => h("td", {}, letter === "I" ? "I/J" : letter))))));
+  } else if (cipher === "teclado") {
+    body = h("ol", { class: "cipher-keypad" }, Object.entries(KEYPAD_KEYS).map(([key, group]) =>
+      h("li", {}, h("b", {}, key), h("span", {}, [...group].map((letter) =>
+        h("i", {}, letter, h("small", {}, cipherCode("teclado", letter))))))));
+  } else {
+    body = h("ol", { class: "cipher-grid" }, Array.from({ length: 26 }, (_, i) => {
+      const letter = String.fromCharCode(65 + i);
+      return h("li", {}, h("b", {}, letter), h("span", {}, cipherCode(cipher, letter)));
+    }));
+  }
+  return h("details", { class: `cipher cipher-${cipher}`, open: true },
+    h("summary", {}, info.title), h("p", { class: "cipher-how" }, info.how), body);
 }
 
 function attemptsLine(ch) {
@@ -1157,7 +1178,7 @@ function buildPrint(m, copies) {
         h("p", { class: "poster-kicker" }, "Estación"),
         h("h1", { class: "poster-name" }, st.name),
         h("div", { class: "poster-code" }, h("span", {}, "Código de llegada"), h("strong", {}, st.code)),
-        h("div", { class: `poster-material${(st.material ?? "").length > 220 ? " dense" : ""}` },
+        h("div", { class: `poster-material ${posterDensity(st.material)}`.trim() },
           h("p", { class: "poster-material-label" }, "Datos para su reto"),
           rich(st.material || "Escriban el código para recibir su reto.")),
         h("footer", { class: "poster-foot" }, "Escriban el código en su celular. No retiren el cartel. Caminen, no corran.")));

@@ -1,13 +1,26 @@
 import { integerPattern, readBank } from "./bank.js?v=rondas-1";
 import { isConnectionError, rpc, rpcWithRetry } from "./rpc.js?v=conexion-1";
-import { schoolTopics } from "./topics.js?v=verde-1";
-import { renderTournamentReport } from "./report.js?v=verde-1";
-import { math, questionPrompt } from "./question.js?v=verde-1";
+import { schoolTopics } from "./topics.js?v=verde-2";
+import { renderTournamentReport } from "./report.js?v=verde-2";
+import { math, questionPrompt } from "./question.js?v=verde-2";
 
 const $ = (id) => document.getElementById(id);
 const uuidPattern = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i;
 const storageKey = "matevi.math-duel.session";
 const sharedStorageKey = "matevi.math-duel.room-entry";
+// Un nombre por dispositivo y partida: localStorage es común a todas las pestañas del navegador.
+const deviceSeatKey = (game) => `matevi.math-duel.device-seat.${game}`;
+
+function deviceSeat(game) {
+  try { return JSON.parse(localStorage.getItem(deviceSeatKey(game))); } catch { return null; }
+}
+
+function setDeviceSeat(game, value) {
+  try {
+    if (value) localStorage.setItem(deviceSeatKey(game), JSON.stringify(value));
+    else localStorage.removeItem(deviceSeatKey(game));
+  } catch { /* navegación privada sin almacenamiento */ }
+}
 const phases = { lobby: "Sala de espera", ready: "Preparación", running: "Ronda en curso",
   results: "Resultados de la ronda", finished: "Torneo finalizado" };
 const score = new Intl.NumberFormat("es-MX", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
@@ -165,6 +178,7 @@ async function loadSharedEntry() {
       const { token } = await roomRequest(current, "claim", {
         p_player: current.player, p_request: current.request,
       });
+      setDeviceSeat(current.game, { code: current.code, token });
       if (current === sharedEntry) {
         openRoom({ game: current.game, token, view: "student", roomCode: current.code });
       }
@@ -185,6 +199,7 @@ async function loadSharedEntry() {
     if (current !== sharedEntry) return;
     notice(error.message);
     $("shared-message").textContent = "";
+    if (["MDR02", "MDR03"].includes(error.code) && !deviceSeat(current.game)?.token) setDeviceSeat(current.game, null);
     if (error.code === "MDR03") {
       delete current.player;
       delete current.request;
@@ -199,11 +214,20 @@ async function loadSharedEntry() {
       reload.disabled = false;
       reload.textContent = current.player ? "Reintentar entrada" : "Actualizar lista";
       if (refreshList) loadSharedEntry();
+      else if (!current.player && deviceSeat(current.game)) openSharedEntry({ game: current.game, code: current.code });
     }
   }
 }
 
 function openSharedEntry(credentials) {
+  const seat = deviceSeat(credentials.game);
+  if (seat?.token) {
+    openRoom({ game: credentials.game, token: seat.token, view: "student", roomCode: seat.code });
+    return;
+  }
+  if (seat?.player && seat.code === credentials.code) {
+    credentials = { ...credentials, player: seat.player, request: seat.request };
+  }
   const saved = JSON.parse(sessionStorage.getItem(storageKey));
   if (saved?.game === credentials.game && saved.roomCode === credentials.code) {
     openRoom(saved);
@@ -258,7 +282,14 @@ async function requestAction(action = "state", value = null) {
   } catch (error) {
     if (current !== session) return;
     if (["Acceso inválido", "Torneo inexistente"].includes(error.message)) {
+      if (deviceSeat(current.game)?.token === current.token) setDeviceSeat(current.game, null);
       closeRoom();
+      if (error.message === "Acceso inválido" && current.roomCode) {
+        // El docente liberó este acceso: el celular vuelve a la lista de nombres.
+        openSharedEntry({ game: current.game, code: current.roomCode });
+        notice("Tu acceso se liberó. Elige tu nombre de nuevo.");
+        return;
+      }
       notice(error.message);
       return;
     }
@@ -761,10 +792,23 @@ $("seat-form").addEventListener("submit", (event) => {
   event.preventDefault();
   if (!sharedEntry || sharedBusy) return;
   notice();
+  if (deviceSeat(sharedEntry.game)) {
+    // Otra pestaña de este dispositivo ya eligió un nombre.
+    openSharedEntry({ game: sharedEntry.game, code: sharedEntry.code });
+    return;
+  }
   sharedEntry.player = $("seat").value;
   sharedEntry.request = crypto.randomUUID();
+  setDeviceSeat(sharedEntry.game, { code: sharedEntry.code, player: sharedEntry.player, request: sharedEntry.request });
   sessionStorage.setItem(sharedStorageKey, JSON.stringify(sharedEntry));
   loadSharedEntry();
+});
+
+window.addEventListener("storage", (event) => {
+  // Seguro aunque haya una carga en curso: openSharedEntry reemplaza sharedEntry y esa carga se descarta.
+  if (sharedEntry && event.key === deviceSeatKey(sharedEntry.game) && event.newValue) {
+    openSharedEntry({ game: sharedEntry.game, code: sharedEntry.code });
+  }
 });
 
 function topicCheckbox(text, detail) {

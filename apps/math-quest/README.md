@@ -10,7 +10,11 @@ Estado: **piloto**. Primera clase prevista para el miércoles 16 de diciembre de
 2. **Equipos:** cada equipo escanea el QR con **un** celular, elige su nombre (los equipos llevan nombres de científicos) y escribe los nombres de sus integrantes (de 1 a 8). El celular queda ligado al equipo. Si se pierde, el docente lo libera y el equipo vuelve a entrar con otro celular **sin perder su progreso**.
 3. **Inicio:** al presionar «Iniciar rally», cada equipo conectado recibe un primer destino distinto. No se puede iniciar si ningún equipo ha entrado. Un equipo que llega tarde recibe su destino al entrar; si el docente ya pidió el regreso, entra directo al regreso al salón.
 4. **Ciclo por estación:**
-   - *Navegación:* tres a cinco ejercicios cortos. Cada resultado es una letra (A = 1 … Z = 26) y la palabra descifrada más un acertijo señalan el destino. El botón «¿No saben a dónde ir?» muestra el lugar exacto y queda registrado.
+   - *Navegación:* de tres a cinco ejercicios cortos (cinco si se quiere uno por integrante). Cada resultado es una letra y la palabra descifrada más un acertijo señalan el destino. Hay cuatro cifrados, y el celular muestra la tabla del que use cada destino:
+     - **A = 1 … Z = 26** (el predeterminado).
+     - **Alfabeto espejo:** Z = 1 … A = 26.
+     - **Cuadro de Polibio:** dos dígitos, fila y columna; 24 = I. La I y la J comparten casilla.
+     - **Teclado del celular:** tecla y número de veces que se presiona; 73 = R. El botón «¿No saben a dónde ir?» muestra el lugar exacto y queda registrado.
    - *Lugar:* tras descifrar la palabra, el equipo escribe a dónde cree que va. Se aceptan el nombre de la estación, los sinónimos de `navigation.places` y faltas leves de ortografía; los artículos y preposiciones se ignoran («vamos a la bibloteca» cuenta como «Biblioteca»). Si el texto nombra otro destino del rally o varios a la vez, se avisa sin revelar el correcto. Con 3 intentos fallidos se muestra el lugar.
    - *Llegada:* el equipo escribe el código del cartel. Un código de otra estación responde «Ese código es de otra estación», sin revelar cuál es la correcta.
    - *Reto de la estación:* necesita los datos impresos en el cartel. Cada equipo recibe una variante distinta, así que dos equipos en la misma estación no comparten respuesta.
@@ -108,6 +112,7 @@ Acciones de `mq_action`:
   - `id` (2 a 6 caracteres), `order` (define el orden del código de la bóveda), `name` y `code` (4 a 12 caracteres).
   - `fragment` (un dígito) y `material` (texto del cartel; admite `$LaTeX$` y saltos de línea).
   - `navigation`: `variants[]` (tipo `word`), `clue`, `reveal` y `places[]` opcional (sinónimos del lugar, por ejemplo «biblio» o «sala de lectura»).
+    - El cifrado se elige con una primera línea del enunciado: `[cifrado: a1z26]`, `[cifrado: espejo]`, `[cifrado: polibio]` o `[cifrado: teclado]`. Esa línea no se muestra al equipo. Sin ella se usa A = 1 … Z = 26. El servidor solo compara la palabra, así que el cifrado no requiere cambios en el backend.
   - `challenge.variants[]` (tipo `integer`; la variante *i* corresponde al equipo *i*).
 - `final`: `code`, `place`, `intro` y `variants[]`.
 - `scoring`, `weights`, `hintFactors`, `maxAttempts`, `cooldownSeconds`.
@@ -125,6 +130,17 @@ Cada reto tiene `prompt`, `type` (`integer` o `word`), `answer` y `hints[]`. El 
 - Navegación con A1Z26: una palabra de 3 a 5 letras por estación (las palabras están solo en el archivo privado).
 - Reto final de inclusión-exclusión.
 - Todas las respuestas son enteras y se verificaron a mano.
+
+**Banco de «La bóveda del cálculo» (2 o 3 equipos, 3 estaciones):**
+- Archivos privados: `private/math-quest/la-boveda-del-calculo-3-equipos.json` y `la-boveda-del-calculo-2-equipos.json`. Solo cambia la lista de equipos.
+- Estaciones (el lugar exacto de cada cartel está solo en el archivo privado y en la hoja del docente):
+  - **Dirección:** reto de fracciones algebraicas (división, suma y producto).
+  - **Biblioteca:** reto de límites por factorización, por racionalización y al infinito.
+  - **Patio de prepa:** reto de derivadas inmediatas evaluadas.
+- Navegación: 5 ejercicios por destino, uno por integrante, con un cifrado distinto en cada uno (teclado del celular, cuadro de Polibio y A = 1 … Z = 26). Temas: operaciones con fracciones algebraicas, evaluación de funciones, límites indeterminados por factorización y por racionalización, límites al infinito y derivadas inmediatas evaluadas.
+- Reto final con los tres dígitos de la bóveda.
+- Las 27 respuestas (15 de navegación, 9 de estación y 3 finales) se generan y verifican con sympy; todas son enteras.
+- PDF privados: secuencia del docente con respuestas y pistas, ejercicios sin respuestas para los equipos, y carteles.
 
 ## Pruebas
 
@@ -183,6 +199,13 @@ Cada reto tiene `prompt`, `type` (`integer` o `word`), `answer` y `hints[]`. El 
   - Interfaz: portada con los 4 pasos, lista de equipos en vivo y un celular de ejemplo. En el celular del equipo: barra con símbolo e integrantes, bóveda azul océano con ranuras doradas, riel de pasos (Descifrar · Lugar · Código · Reto), avisos flotantes con icono, intentos y valor del reto, y un final marino con los dígitos de la bóveda.
   - Recorrido: integrantes, pista, error de formato, error de navegación, otro lugar del rally y luego el propio con faltas de ortografía, llegada, 2 estaciones, aviso, pausa, regreso, reto final y cierre.
   - **20 de 20 comprobaciones pasaron**, sin errores de consola.
+- **Cifrados, carteles y «La bóveda del cálculo» (2026-12-17)** contra el servidor simulado local:
+  - Unitarias: 15 de 15. Se agregaron los cifrados (marcador, códigos y decodificación) y la densidad del cartel.
+  - El servidor real (`math_quest.validate_config` en Supabase, sin crear sesión) aceptó el banco de 3 equipos.
+  - Recorrido en Chrome sin interfaz con celulares de 390 px: los 3 equipos pasan por los 3 cifrados, los 3 retos y el final. 37 de 37 comprobaciones; con 2 equipos, 25 de 25. Sin errores de KaTeX ni de consola, y el marcador `[cifrado: …]` nunca se muestra.
+  - Rutas simuladas: el recorrido completo tarda unos 67 minutos, con 2 o con 3 equipos.
+  - Carteles impresos desde la app: las fracciones grandes se salían del recuadro de datos. Ahora el tamaño de letra depende de cuántos renglones altos (fracciones, raíces y potencias) tiene el texto, además de su largo. Los carteles de «El código perdido» siguen cabiendo.
+  - Regresión: recorrido «Verde» 20 de 20.
 - **Pendiente:**
   - Hacer una prueba real con 5 celulares y el recorrido a pie.
 
@@ -208,6 +231,7 @@ Cada reto tiene `prompt`, `type` (`integer` o `word`), `answer` y `hints[]`. El 
 
 ## Historial
 
+- 2026-12-17: cuatro cifrados de navegación (A = 1 … Z = 26, alfabeto espejo, cuadro de Polibio y teclado del celular) elegidos desde el enunciado, sin cambios de backend. Tamaño de letra de los carteles según las fracciones. Banco privado «La bóveda del cálculo» para 2 o 3 equipos (Dirección, Biblioteca y Patio de prepa).
 - 2026-12-16: rediseño visual «Verde» inspirado en Verve: bóveda negra con fragmentos de oro, barra de pasos negra fija abajo del celular (se oculta mientras escriben), avisos y lugar confirmado en menta, y el logo del profesor en la firma del celular, la tarjeta final y el proyector. Sin cambios de lógica ni de backend. Pruebas: unitarias 13 de 13 y recorrido completo 20 de 20.
 - 2026-12-14: integrantes por equipo, confirmación del lugar con sinónimos y faltas de ortografía (migración `20261215045633`) y rediseño visual «Marea» (azul y blanco).
 - 2026-12-13: rediseño visual «Porcelana y bisel» (bronce y oro), sin cambios de lógica ni de backend.

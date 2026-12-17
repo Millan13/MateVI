@@ -200,6 +200,74 @@ export function toggleSign(value) {
   return `-${raw}`;
 }
 
+// Cifrados de navegación. El enunciado puede empezar con una línea «[cifrado: polibio]»;
+// sin ella se usa A = 1 … Z = 26. El servidor solo compara la palabra.
+export const CIPHERS = {
+  a1z26: { title: "Tabla A = 1 … Z = 26", how: "Cada resultado es una letra." },
+  espejo: { title: "Alfabeto espejo: Z = 1 … A = 26", how: "El alfabeto va al revés: Z = 1, Y = 2… A = 26." },
+  polibio: { title: "Cuadro de Polibio (fila y columna)", how: "Cada resultado tiene dos dígitos: el primero es la fila y el segundo la columna. 24 = fila 2, columna 4 = I. La I y la J comparten casilla." },
+  teclado: { title: "Teclado del celular", how: "El primer dígito es la tecla y el segundo cuántas veces se presiona. 73 = tecla 7, tercera letra = R." },
+};
+
+export function parseCipher(prompt) {
+  const text = String(prompt ?? "");
+  const match = text.match(/^\s*\[cifrado:\s*([a-z0-9]+)\s*\]\s*\n?/i);
+  if (!match) return { cipher: "a1z26", prompt: text };
+  const key = stripAccents(match[1]).toLowerCase();
+  return { cipher: CIPHERS[key] ? key : "a1z26", prompt: text.slice(match[0].length) };
+}
+
+const LETTERS = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+const KEYPAD = { 2: "ABC", 3: "DEF", 4: "GHI", 5: "JKL", 6: "MNO", 7: "PQRS", 8: "TUV", 9: "WXYZ" };
+
+// Código numérico de cada letra según el cifrado (para tablas, hojas del docente y pruebas).
+export function cipherCode(cipher, letter) {
+  const L = String(letter).toUpperCase();
+  const i = LETTERS.indexOf(L);
+  if (i < 0) return null;
+  if (cipher === "espejo") return 26 - i;
+  if (cipher === "polibio") {
+    const k = L === "J" ? 8 : i > 9 ? i - 1 : i;
+    return (Math.floor(k / 5) + 1) * 10 + (k % 5) + 1;
+  }
+  if (cipher === "teclado") {
+    for (const [key, group] of Object.entries(KEYPAD)) {
+      const at = group.indexOf(L);
+      if (at >= 0) return Number(key) * 10 + at + 1;
+    }
+    return null;
+  }
+  return i + 1;
+}
+
+export function decodeCipher(cipher, codes) {
+  return codes.map((code) => {
+    const n = Number(code);
+    if (cipher === "teclado") return KEYPAD[Math.floor(n / 10)]?.[(n % 10) - 1] ?? "?";
+    if (cipher === "polibio") {
+      const r = Math.floor(n / 10), c = n % 10;
+      if (r < 1 || r > 5 || c < 1 || c > 5) return "?";
+      return "ABCDEFGHIKLMNOPQRSTUVWXYZ"[(r - 1) * 5 + c - 1];
+    }
+    if (cipher === "espejo") return LETTERS[26 - n] ?? "?";
+    return LETTERS[n - 1] ?? "?";
+  }).join("");
+}
+
+export const POLYBIUS_ROWS = ["ABCDE", "FGHIK", "LMNOP", "QRSTU", "VWXYZ"];
+export const KEYPAD_KEYS = KEYPAD;
+
+// Tamaño de letra del recuadro de datos del cartel. Las fracciones ocupan casi dos renglones,
+// así que se cuentan aparte del largo del texto.
+export function posterDensity(material) {
+  const lines = String(material ?? "").split("\n").filter((line) => line.trim());
+  const tall = lines.filter((line) => /\\d?frac|\\sqrt|\^/.test(line)).length;
+  const rows = lines.length + 1.1 * tall + lines.reduce((sum, line) => sum + Math.floor(line.length / 70), 0);
+  if (rows > 8.5) return "compact";
+  if (rows > 6 || String(material ?? "").length > 220) return "dense";
+  return "";
+}
+
 // Divide un texto en segmentos de texto y de LaTeX delimitados por $…$.
 export function splitMath(line) {
   const parts = [];
