@@ -21,7 +21,8 @@ let state = null;
 let painted = "";
 let timer = 0;
 let qrLibrary = null;
-let welcomed = false; // La tele muestra la bienvenida antes del QR.
+let intro = 0; // Portada de la tele antes del QR: 0 bienvenida, 1 cómo jugar, 2 QR.
+let lang = "es"; // Idioma de la portada.
 let rounds = null; // Rondas disponibles; solo las entrega la vista de conductor.
 
 /** Crea un nodo: h("button", { class: "x", onclick }, hijos...). El texto nunca se interpreta como HTML. */
@@ -272,36 +273,70 @@ async function qrImage(url) {
   return h("img", { src: qr.createDataURL(8), alt: "QR para entrar al juego", class: "qr" });
 }
 
-/** Portada de la tele: bienvenida, rondas e instrucciones. */
-function welcome(next) {
-  const card = (icon, title, text) => h("li", {}, h("span", { class: "icon-big" }, icon), h("strong", {}, title), h("span", {}, text));
+/** Textos de la portada en español y portugués. Las preguntas del juego siguen en español. */
+const WELCOME = {
+  es: {
+    title: "¡Bienvenida, familia!",
+    letter: ["Gracias por venir desde Monterrey y desde Sorocaba, Brasil. A veces nos separan muchos kilómetros, pero hoy estamos juntos, y eso nos llena el corazón.",
+      "Están en su casa. ¡Y ahora sí, a ver quién gana!"],
+    other: "🇧🇷 Ver em português",
+    how: "¿Cómo se juega?",
+    cards: [["🌎", "Cultura general", "Un poco de todo"], ["💬", "100 mexicanos dijeron", "Adivina lo que diría la gente"],
+      ["🧱", "Ronda de peques", "LEGO, Marvel y fútbol"], ["🌴", "Brasil", "Preguntas sencillas"], ["📸", "Anécdotas", "¿Cuánto conoces a la familia?"]],
+    steps: ["Formen equipos de grandes y peques. Un celular por equipo.",
+      "Escaneen el código QR y pónganle nombre a su equipo.",
+      "Lean la pregunta, pónganse de acuerdo y respondan.",
+      "Acertar vale 100 puntos y el equipo más rápido gana 150 (con los peques no hay prisa). En 100 mexicanos, los puntos del tablero."],
+    next: "¿Cómo se juega? ➜", qr: "Mostrar código QR ➜", back: "← Regresar",
+  },
+  pt: {
+    title: "Sejam bem-vindos, família!",
+    letter: ["Obrigado por virem de Monterrey e de Sorocaba, no Brasil. Às vezes muitos quilômetros nos separam, mas hoje estamos juntos, e isso enche o nosso coração.",
+      "Sintam-se em casa. E agora, vamos ver quem ganha!"],
+    other: "🇲🇽 Ver en español",
+    how: "Como se joga?",
+    cards: [["🌎", "Cultura geral", "Um pouco de tudo"], ["💬", "100 mexicanos disseram", "Adivinhe o que as pessoas diriam"],
+      ["🧱", "Rodada das crianças", "LEGO, Marvel e futebol"], ["🌴", "Brasil", "Perguntas fáceis"], ["📸", "Histórias da família", "Você conhece bem a família?"]],
+    steps: ["Formem equipes de adultos e crianças. Um celular por equipe.",
+      "Escaneiem o código QR e deem um nome à equipe.",
+      "Leiam a pergunta, combinem e respondam. As perguntas estão em espanhol.",
+      "Cada acerto vale 100 pontos e a equipe mais rápida ganha 150 (com as crianças não há pressa). Em 100 mexicanos, valem os pontos do painel."],
+    next: "Como se joga? ➜", qr: "Mostrar o código QR ➜", back: "← Voltar",
+  },
+};
+
+const repaint = () => { painted = ""; render(); };
+
+/** Portada de la tele: carta de bienvenida y, después, rondas e instrucciones. */
+function welcome() {
+  const text = WELCOME[lang];
+  const go = (step) => () => { intro = step; repaint(); };
+  const translate = button(text.other, () => { lang = lang === "es" ? "pt" : "es"; repaint(); }, "secondary");
+  const bunting = h("div", { class: "bunting", "aria-hidden": "true" }, Array.from({ length: 18 }, () => h("i")));
+
+  if (intro === 0) {
+    return [bunting,
+      h("article", { class: "letter-card", lang },
+        h("p", { class: "flags" }, "🇲🇽 💛 🇧🇷"),
+        h("h1", {}, text.title),
+        text.letter.map((line) => h("p", {}, line)),
+        h("p", { class: "postscript" }, h("span", {}, "P.D. ¡ARRIBA EL NORTE!"), h("img", { src: "./sombrero.svg", alt: "Sombrero" }))),
+      h("div", { class: "controls" }, translate, button(text.next, go(1)))];
+  }
   const family = rounds?.some((r) => r.round === "Anécdotas familiares");
-  return [
-    h("h1", {}, "¡Bienvenida, familia! 🎉"),
-    h("p", { class: "lede" }, "Gracias por visitarnos desde Monterrey 🇲🇽 y desde Brasil 🇧🇷. ¡Estamos muy contentos de que estén aquí!"),
-    h("p", {}, "Vamos a jugar un maratón por equipos: cada equipo contesta desde su celular y gana quien junte más puntos."),
-    h("ul", { class: "cards" },
-      card("🌎", "Cultura general", "Un poco de todo"),
-      card("💬", "100 mexicanos dijeron", "Adivina lo que diría la gente"),
-      card("🧱", "Ronda de peques", "LEGO, Marvel y fútbol"),
-      card("🌴", "Brasil", "Preguntas sencillas"),
-      family && card("📸", "Anécdotas", "¿Cuánto conoces a la familia?")),
-    h("ol", { class: "steps" },
-      h("li", {}, "Formen equipos de grandes y peques. Un celular por equipo."),
-      h("li", {}, "Escaneen el código QR y pónganle nombre a su equipo."),
-      h("li", {}, "Lean la pregunta, pónganse de acuerdo y respondan. ¡Solo hay un intento!"),
-      h("li", {}, "Acertar vale 100 puntos, y el equipo más rápido gana 150 (con los peques no hay prisa). En 100 mexicanos, los puntos del tablero.")),
-    button("Mostrar código QR ➜", next),
-  ];
+  return [bunting,
+    h("h1", {}, text.how),
+    h("ul", { class: "cards" }, text.cards.slice(0, family ? 5 : 4).map(([icon, title, detail]) =>
+      h("li", {}, h("span", { class: "icon-big" }, icon), h("strong", {}, title), h("span", {}, detail)))),
+    h("ol", { class: "steps" }, text.steps.map((line) => h("li", {}, line))),
+    h("div", { class: "controls" }, button(text.back, go(0), "secondary"), translate, button(text.qr, go(2)))];
 }
 
 function screenView() {
   const fullscreen = h("button", { class: "secondary fullscreen", onclick: () => document.documentElement.requestFullscreen?.() }, "⛶ Pantalla completa");
   const host = Boolean(session.host);
   const menu = host && h("details", { class: "menu" }, h("summary", {}, "⚙ Ajustes: puntos, rondas y equipos"), teamControls(), jumps());
-  if (state.phase === "lobby" && !welcomed) {
-    return [fullscreen, ...welcome(() => { welcomed = true; painted = ""; render(); })];
-  }
+  if (state.phase === "lobby" && intro < 2) return [fullscreen, ...welcome()];
   if (state.phase === "lobby") {
     const holder = h("div", { class: "qr-holder" });
     const url = link({ j: session.game, c: state.code });
@@ -310,7 +345,7 @@ function screenView() {
       h("p", { class: "lede" }, `${state.teams.length} equipos listos`), scoreboard(),
       host && state.teams.length > 0 && controls(),
       h("button", { class: "secondary", onclick: () => navigator.clipboard?.writeText(url) }, "Copiar enlace"),
-      button("← Ver bienvenida", () => { welcomed = false; painted = ""; render(); }, "secondary"), menu];
+      button("← Ver bienvenida", () => { intro = 0; repaint(); }, "secondary"), menu];
   }
   if (state.phase === "finished") return [fullscreen, ...podium(), menu];
   return [fullscreen, ...stage(), state.phase === "reveal" && state.question.type === "feud" && teamAnswers(), scoreboard(),
@@ -382,7 +417,7 @@ function start(next) {
   session = next;
   painted = "";
   rounds = null;
-  welcomed = false;
+  intro = 0;
   act();
 }
 
