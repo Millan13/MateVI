@@ -65,3 +65,7 @@ body[data-role="screen"] .fullscreen { position: fixed; top: 10px; right: 10px; 
 body[data-role="screen"] .controls { display: flex; flex-wrap: wrap; justify-content: center; }
 body[data-role="screen"] .controls button { min-height: 44px; padding-inline: 28px; }
 body[data-role="screen"] .menu { font-size: .8em; width: min(100%, 60em); }
+body[data-role="screen"] .cards { display: flex; flex-wrap: wrap; justify-content: center; gap: .8em; }
+body[data-role="screen"] .cards li { display: grid; justify-items: center; align-content: start; gap: .2em; width: 10.5em; padding: .8em; border-radius: 22px; background: var(--surface); box-shadow: var(--lift); }
+body[data-role="screen"] .icon-big { font-size: 2.2em; }
+.familia .steps { text-align: left; list-style: decimal; padding-left: 1.4em; display: grid; gap: .3em; max-width: 48em; }

@@ -21,6 +21,7 @@ let state = null;
 let painted = "";
 let timer = 0;
 let qrLibrary = null;
+let welcomed = false; // La tele muestra la bienvenida antes del QR.
 let rounds = null; // Rondas disponibles; solo las entrega la vista de conductor.
 
 /** Crea un nodo: h("button", { class: "x", onclick }, hijos...). El texto nunca se interpreta como HTML. */
@@ -271,10 +272,36 @@ async function qrImage(url) {
   return h("img", { src: qr.createDataURL(8), alt: "QR para entrar al juego", class: "qr" });
 }
 
+/** Portada de la tele: bienvenida, rondas e instrucciones. */
+function welcome(next) {
+  const card = (icon, title, text) => h("li", {}, h("span", { class: "icon-big" }, icon), h("strong", {}, title), h("span", {}, text));
+  const family = rounds?.some((r) => r.round === "Anécdotas familiares");
+  return [
+    h("h1", {}, "¡Bienvenida, familia! 🎉"),
+    h("p", { class: "lede" }, "Gracias por visitarnos desde Monterrey 🇲🇽 y desde Brasil 🇧🇷. ¡Estamos muy contentos de que estén aquí!"),
+    h("p", {}, "Vamos a jugar un maratón por equipos: cada equipo contesta desde su celular y gana quien junte más puntos."),
+    h("ul", { class: "cards" },
+      card("🌎", "Cultura general", "Un poco de todo"),
+      card("💬", "100 mexicanos dijeron", "Adivina lo que diría la gente"),
+      card("🧱", "Ronda de peques", "LEGO, Marvel y fútbol"),
+      card("🌴", "Brasil", "Preguntas sencillas"),
+      family && card("📸", "Anécdotas", "¿Cuánto conoces a la familia?")),
+    h("ol", { class: "steps" },
+      h("li", {}, "Formen equipos de grandes y peques. Un celular por equipo."),
+      h("li", {}, "Escaneen el código QR y pónganle nombre a su equipo."),
+      h("li", {}, "Lean la pregunta, pónganse de acuerdo y respondan. ¡Solo hay un intento!"),
+      h("li", {}, "Acertar vale 100 puntos, y el equipo más rápido gana 150 (con los peques no hay prisa). En 100 mexicanos, los puntos del tablero.")),
+    button("Mostrar código QR ➜", next),
+  ];
+}
+
 function screenView() {
   const fullscreen = h("button", { class: "secondary fullscreen", onclick: () => document.documentElement.requestFullscreen?.() }, "⛶ Pantalla completa");
   const host = Boolean(session.host);
   const menu = host && h("details", { class: "menu" }, h("summary", {}, "⚙ Ajustes: puntos, rondas y equipos"), teamControls(), jumps());
+  if (state.phase === "lobby" && !welcomed) {
+    return [fullscreen, ...welcome(() => { welcomed = true; painted = ""; render(); })];
+  }
   if (state.phase === "lobby") {
     const holder = h("div", { class: "qr-holder" });
     const url = link({ j: session.game, c: state.code });
@@ -282,7 +309,8 @@ function screenView() {
     return [fullscreen, h("h1", {}, state.title), h("p", { class: "lede" }, "Un celular por equipo: escaneen el código"), holder,
       h("p", { class: "lede" }, `${state.teams.length} equipos listos`), scoreboard(),
       host && state.teams.length > 0 && controls(),
-      h("button", { class: "secondary", onclick: () => navigator.clipboard?.writeText(url) }, "Copiar enlace"), menu];
+      h("button", { class: "secondary", onclick: () => navigator.clipboard?.writeText(url) }, "Copiar enlace"),
+      button("← Ver bienvenida", () => { welcomed = false; painted = ""; render(); }, "secondary"), menu];
   }
   if (state.phase === "finished") return [fullscreen, ...podium(), menu];
   return [fullscreen, ...stage(), state.phase === "reveal" && state.question.type === "feud" && teamAnswers(), scoreboard(),
@@ -354,6 +382,7 @@ function start(next) {
   session = next;
   painted = "";
   rounds = null;
+  welcomed = false;
   act();
 }
 
