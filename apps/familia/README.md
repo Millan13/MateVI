@@ -1,6 +1,6 @@
 # Maratón familiar
 
-Juego por equipos para proyectar en la tele. Rondas: cultura general, 100 mexicanos dijeron, peques (LEGO, Marvel, fútbol), Brasil y anécdotas familiares.
+Juego por equipos para proyectar en la tele. Dos rondas: cultura general (con preguntas para niños, de Brasil y familiares) y 100 mexicanos dijeron.
 
 ## Cómo se juega
 1. En la computadora: abre `apps/familia/`, escribe la clave docente y pulsa **Crear juego**. Proyecta esa ventana.
@@ -9,7 +9,7 @@ Juego por equipos para proyectar en la tele. Rondas: cultura general, 100 mexica
 
 En **Ajustes** se cambian puntos, rondas y equipos. Opcional: controlar desde otro celular con **Retomar un juego → Control en celular**.
 
-Puntos: 100 por acierto y 150 para el primer equipo en acertar (la ronda de peques no premia la rapidez). En *100 mexicanos dijeron* se ganan los puntos de la fila; si el sistema no reconoce un sinónimo, el conductor asigna la fila a mano.
+Puntos: en cultura general, 100 por acierto y 5 extra al más rápido. En *100 mexicanos dijeron* se ganan solo los puntos de la fila. Si no reconoce un sinónimo, destapa el tablero y asigna la fila en Ajustes.
 
 Los puntajes del tablero son de juego, no de una encuesta real.
 
