@@ -19,6 +19,8 @@ const POLL_MS = 1500;
 let session = null; // { game, token, host? }
 let state = null;
 let painted = "";
+let moment = ""; // Paso ya animado, para no repetir animaciones al repintar.
+const barWidths = new Map(); // Ancho anterior de cada barra, para animar desde ahí.
 let timer = 0;
 let qrLibrary = null;
 let intro = 0; // Portada de la tele antes del QR: 0 bienvenida, 1 cómo jugar, 2 QR.
@@ -85,7 +87,7 @@ function parseFamily(text) {
         throw new Error(`«${prompt}»: escribe de 2 a 4 opciones y marca una con *.`);
       }
       const clean = (line) => line.replace(/^\*\s*/, "");
-      return { type: "choice", round: "Anécdotas familiares", prompt, options: lines.map(clean), answer: clean(right[0]) };
+      return { type: "choice", round: "Cultura general", prompt, options: lines.map(clean), answer: clean(right[0]) };
     });
 }
 
@@ -131,7 +133,7 @@ function home() {
       },
     }, "Retomar un juego"),
     list,
-    h("details", {}, h("summary", {}, "Agregar anécdotas familiares"),
+    h("details", {}, h("summary", {}, "Agregar preguntas familiares (entran en Cultura general)"),
       h("label", { for: "family" }, "Pregunta, luego de 2 a 4 opciones. Marca la correcta con *. Deja una línea en blanco entre preguntas."), family),
     submit);
   app.replaceChildren(form);
@@ -173,10 +175,32 @@ function join(game, code) {
 
 const sorted = () => [...state.teams].sort((a, b) => b.score - a.score);
 
-const scoreboard = () => h("ol", { class: "scores" }, sorted().map((t) => h("li", {
-  class: state.phase === "question" && t.answered ? "ready" : "",
-}, h("span", { class: "emoji" }, t.emoji), h("span", { class: "name" }, t.name), h("b", {}, String(t.score)),
-  state.phase === "question" && h("small", {}, t.answered ? "✅ ya contestó" : "pensando…"))));
+/** Lugar de un equipo; los empates comparten lugar. */
+const place = (team) => 1 + state.teams.filter((t) => t.score > team.score).length;
+
+/** Carrera de equipos: una barra por equipo, ordenadas por puntos. */
+function race() {
+  const best = Math.max(1, ...state.teams.map((t) => t.score));
+  return h("section", { class: "race", "aria-label": "Marcador" },
+    h("h3", {}, state.phase === "finished" ? "Marcador final" : "Así va la carrera"),
+    h("ol", {}, sorted().map((t) => {
+      const width = Math.max(0, (t.score / best) * 100);
+      const bar = h("i", { style: `width:${width}%` });
+      const before = barWidths.get(t.id) ?? 0;
+      if (before !== width && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+        bar.animate([{ width: `${before}%` }, { width: `${width}%` }], { duration: 900, easing: "cubic-bezier(.2,.8,.2,1)" });
+      }
+      barWidths.set(t.id, width);
+      const gained = state.phase === "reveal" && t.points > 0;
+      return h("li", { class: t.id === state.me ? "mine" : "" },
+        h("span", { class: "who" }, h("span", { class: "emoji" }, t.emoji), h("span", { class: "name" }, t.name),
+          place(t) === 1 && t.score > 0 && h("span", { title: "Va ganando" }, "👑")),
+        h("span", { class: "track" }, bar),
+        h("b", {}, String(t.score)),
+        h("small", { class: gained ? "gain" : "" }, gained ? `+${t.points}`
+          : state.phase === "question" ? (t.answered ? "✅ listo" : "🤔") : ""));
+    })));
+}
 
 function options(question) {
   return h("ul", { class: "options" }, question.options.map((option, i) => {
@@ -208,10 +232,13 @@ function stage() {
 function podium() {
   const ranking = sorted();
   const winners = ranking.filter((t) => t.score === ranking[0]?.score);
+  const confetti = h("div", { class: "confetti", "aria-hidden": "true" }, Array.from({ length: 60 }, (_, i) =>
+    h("i", { style: `left:${(i * 37) % 100}%;animation-delay:${(i % 12) / 5}s` })));
   return [
+    confetti,
     h("h1", { class: "winner" }, winners.length > 1 ? "🏆 ¡Empate!" : "🏆 ¡Ganadores!"),
-    h("p", { class: "winner-names" }, winners.map((t) => `${t.emoji} ${t.name}`).join(" · ")),
-    scoreboard(),
+    h("p", { class: "winner-names" }, winners.map((t) => `${t.emoji} ${t.name}`).join(" y ")),
+    race(),
   ];
 }
 
@@ -281,12 +308,11 @@ const WELCOME = {
       "Están en su casa. ¡Y ahora sí, a ver quién gana!"],
     other: "🇧🇷 Ver em português",
     how: "¿Cómo se juega?",
-    cards: [["🌎", "Cultura general", "Un poco de todo"], ["💬", "100 mexicanos dijeron", "Adivina lo que diría la gente"],
-      ["🧱", "Ronda de peques", "LEGO, Marvel y fútbol"], ["🌴", "Brasil", "Preguntas sencillas"], ["📸", "Anécdotas", "¿Cuánto conoces a la familia?"]],
-    steps: ["Formen equipos de grandes y peques. Un celular por equipo.",
+    cards: [["🌎", "Cultura general", "Un poco de todo, también de Brasil"], ["💬", "100 mexicanos dijeron", "Adivina lo que diría la gente"]],
+    steps: ["Formen equipos de grandes y chicos. Un celular por equipo.",
       "Escaneen el código QR y pónganle nombre a su equipo.",
-      "Lean la pregunta, pónganse de acuerdo y respondan.",
-      "Acertar vale 100 puntos y el equipo más rápido gana 150 (con los peques no hay prisa). En 100 mexicanos, los puntos del tablero."],
+      "Habrá preguntas para los niños: ¡déjenlos contestar!",
+      "Acertar vale 100 puntos y el más rápido se lleva 5 extra. En 100 mexicanos ganan los puntos del tablero."],
     next: "¿Cómo se juega? ➜", qr: "Mostrar código QR ➜", back: "← Regresar",
   },
   pt: {
@@ -295,12 +321,11 @@ const WELCOME = {
       "Sintam-se em casa. E agora, vamos ver quem ganha!"],
     other: "🇲🇽 Ver en español",
     how: "Como se joga?",
-    cards: [["🌎", "Cultura geral", "Um pouco de tudo"], ["💬", "100 mexicanos disseram", "Adivinhe o que as pessoas diriam"],
-      ["🧱", "Rodada das crianças", "LEGO, Marvel e futebol"], ["🌴", "Brasil", "Perguntas fáceis"], ["📸", "Histórias da família", "Você conhece bem a família?"]],
+    cards: [["🌎", "Cultura geral", "Um pouco de tudo, também do Brasil"], ["💬", "100 mexicanos disseram", "Adivinhe o que as pessoas diriam"]],
     steps: ["Formem equipes de adultos e crianças. Um celular por equipe.",
       "Escaneiem o código QR e deem um nome à equipe.",
-      "Leiam a pergunta, combinem e respondam. As perguntas estão em espanhol.",
-      "Cada acerto vale 100 pontos e a equipe mais rápida ganha 150 (com as crianças não há pressa). Em 100 mexicanos, valem os pontos do painel."],
+      "Haverá perguntas para as crianças: deixem elas responderem! As perguntas estão em espanhol.",
+      "Cada acerto vale 100 pontos e o mais rápido ganha 5 extras. Em 100 mexicanos, valem os pontos do painel."],
     next: "Como se joga? ➜", qr: "Mostrar o código QR ➜", back: "← Voltar",
   },
 };
@@ -323,10 +348,9 @@ function welcome() {
         h("p", { class: "postscript" }, h("span", {}, "P.D. ¡ARRIBA EL NORTE!"), h("img", { src: "./sombrero.svg", alt: "Sombrero" }))),
       h("div", { class: "controls" }, translate, button(text.next, go(1)))];
   }
-  const family = rounds?.some((r) => r.round === "Anécdotas familiares");
   return [bunting,
     h("h1", {}, text.how),
-    h("ul", { class: "cards" }, text.cards.slice(0, family ? 5 : 4).map(([icon, title, detail]) =>
+    h("ul", { class: "cards" }, text.cards.map(([icon, title, detail]) =>
       h("li", {}, h("span", { class: "icon-big" }, icon), h("strong", {}, title), h("span", {}, detail)))),
     h("ol", { class: "steps" }, text.steps.map((line) => h("li", {}, line))),
     h("div", { class: "controls" }, button(text.back, go(0), "secondary"), translate, button(text.qr, go(2)))];
@@ -342,14 +366,16 @@ function screenView() {
     const url = link({ j: session.game, c: state.code });
     qrImage(url).then((img) => holder.replaceChildren(img));
     return [fullscreen, h("h1", {}, state.title), h("p", { class: "lede" }, "Un celular por equipo: escaneen el código"), holder,
-      h("p", { class: "lede" }, `${state.teams.length} equipos listos`), scoreboard(),
+      h("p", { class: "lede" }, `${state.teams.length} equipos listos`),
+      h("ul", { class: "joined" }, state.teams.map((t) => h("li", {}, `${t.emoji} ${t.name}`))),
       host && state.teams.length > 0 && controls(),
       h("button", { class: "secondary", onclick: () => navigator.clipboard?.writeText(url) }, "Copiar enlace"),
       button("← Ver bienvenida", () => { intro = 0; repaint(); }, "secondary"), menu];
   }
   if (state.phase === "finished") return [fullscreen, ...podium(), menu];
-  return [fullscreen, ...stage(), state.phase === "reveal" && state.question.type === "feud" && teamAnswers(), scoreboard(),
-    host && controls(), menu];
+  return [fullscreen, h("div", { class: "arena" },
+    h("div", { class: "play" }, stage(), state.phase === "reveal" && state.question.type === "feud" && teamAnswers(), host && controls()),
+    race()), menu];
 }
 
 // ---------- Conductor en celular ----------
@@ -372,7 +398,8 @@ function hostView() {
 function teamView() {
   const me = state.teams.find((t) => t.id === state.me);
   if (!me) return [h("p", {}, "Tu equipo ya no está en el juego.")];
-  const header = h("p", { class: "me" }, `${me.emoji} ${me.name} · ${me.score} puntos`);
+  const header = h("p", { class: "me" }, h("span", {}, `${me.emoji} ${me.name}`),
+    h("b", {}, state.phase === "lobby" ? "Listos" : `${place(me)}.º lugar, ${me.score} pts`));
   if (state.phase === "lobby") return [header, h("h2", {}, "¡Listos! Miren la tele 📺")];
   if (state.phase === "finished") return [header, ...podium()];
 
@@ -391,7 +418,7 @@ function teamView() {
     body = h("form", { onsubmit: (event) => { event.preventDefault(); if (input.value.trim()) send(input.value); } },
       input, h("button", { class: "btn-accent" }, "Enviar"));
   }
-  return [header, h("p", { class: "round" }, q.round), h("h2", { class: "prompt" }, q.prompt), body];
+  return [header, h("p", { class: "round" }, q.round), h("h2", { class: "prompt" }, q.prompt), body, state.phase === "reveal" && race()];
 }
 
 // ---------- Arranque ----------
@@ -400,13 +427,17 @@ function teamView() {
 function render() {
   const { role, teams } = state;
   const visible = role === "team"
-    ? [state.phase, state.pos, state.turn, state.question, teams.find((t) => t.id === state.me), state.phase === "finished" && teams.map((t) => t.score)]
+    ? [state.phase, state.pos, state.turn, state.question, teams.find((t) => t.id === state.me),
+      state.phase !== "question" && teams.map((t) => t.score)]
     : { ...state, teams: role === "host" ? teams : teams.map(({ online, ...t }) => t) };
   const key = JSON.stringify(visible);
   if (key === painted) return;
   painted = key;
   document.body.dataset.role = role;
   const view = { screen: screenView, host: hostView, team: teamView }[role];
+  const now = `${state.phase}.${state.pos}.${state.turn}.${intro}`;
+  app.classList.toggle("fresh", now !== moment);
+  moment = now;
   const wasOpen = app.querySelector("details")?.open;
   app.replaceChildren(...view().filter(Boolean));
   if (wasOpen) app.querySelector("details")?.setAttribute("open", "");
@@ -418,6 +449,8 @@ function start(next) {
   painted = "";
   rounds = null;
   intro = 0;
+  moment = "";
+  barWidths.clear();
   act();
 }
 
