@@ -1,0 +1,64 @@
+/* Maratón familiar: se apoya en los tokens de site.css y games.css. */
+.familia main { max-width: 640px; margin: 0 auto; padding: 16px; display: grid; gap: 14px; grid-template-columns: minmax(0, 1fr); }
+.familia #notice { position: fixed; inset: auto 12px 12px; z-index: 5; margin: 0; padding: 10px 14px; border-radius: 14px; background: var(--danger-soft); color: var(--danger); text-align: center; }
+.familia h1, .familia h2, .familia p { margin: 0; }
+.familia form { display: grid; gap: 12px; }
+.familia input, .familia textarea, .familia select { width: 100%; box-sizing: border-box; font-size: 1.05rem; }
+.familia [hidden] { display: none; }
+.familia ul, .familia ol { list-style: none; margin: 0; padding: 0; }
+.familia .round { color: var(--accent-strong); font-weight: 700; }
+.familia .prompt { font-size: 1.5rem; line-height: 1.2; }
+
+.familia .options, .familia .board, .familia .answers, .familia .host-teams { display: grid; gap: 8px; }
+.familia .options li { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-radius: 20px; background: var(--surface); font-weight: 650; box-shadow: var(--lift); }
+.familia .letter, .familia .number { display: grid; place-items: center; width: 1.8em; height: 1.8em; border-radius: 50%; background: var(--surface-2); flex: none; }
+.familia .picked { margin-left: auto; display: flex; gap: 4px; }
+.familia .options li.right { background: var(--action); }
+.familia .options li.wrong { opacity: .5; }
+.familia .board li { display: flex; justify-content: space-between; align-items: center; min-height: 56px; padding: 0 18px; border-radius: 16px; background: var(--g-ink); color: var(--on-dark); font-weight: 700; }
+.familia .board li:not(.open) { justify-content: center; }
+.familia .board .number { background: rgb(255 255 255 / .12); }
+.familia .board li.open { background: var(--gold); color: var(--gold-ink); }
+.familia .answers li { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; padding: 8px 14px; border-radius: 14px; background: var(--surface); }
+.familia .answers li.right { background: var(--success-soft); }
+.familia .fact { padding: 12px 16px; border-radius: 16px; background: var(--gold-tint); }
+.familia .solution { font-weight: 700; color: var(--accent-strong); }
+
+.familia .scores { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; }
+.familia .scores li { display: grid; justify-items: center; min-width: 130px; padding: 10px 16px; border-radius: 22px; background: var(--surface); box-shadow: var(--lift); border: 3px solid transparent; }
+.familia .scores li.ready { border-color: var(--action); }
+.familia .scores .emoji { font-size: 2rem; }
+.familia .scores b { font-size: 1.7rem; font-variant-numeric: tabular-nums; }
+
+.familia .emoji-picker { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; }
+.familia .emoji-picker button { font-size: 1.8rem; }
+.familia .emoji-picker button[aria-pressed="true"] { border-color: var(--action); background: var(--accent-soft); }
+.familia .choices { display: grid; gap: 12px; }
+.familia .choice { min-height: 76px; font-size: 1.35rem; border: 0; color: #0e0e12; }
+body.game.familia .choice:hover:not(:disabled) { color: #0e0e12; filter: brightness(1.05); }
+body.game.familia .choice.c0 { background: #8fd3ff; }
+body.game.familia .choice.c1 { background: #ffd166; }
+body.game.familia .choice.c2 { background: #ff9d8f; }
+body.game.familia .choice.c3 { background: #9ee6b8; }
+.familia .result { text-align: center; display: grid; gap: 6px; }
+.familia .big { font-size: 4rem; }
+.familia .me { font-weight: 700; }
+.familia .controls { display: grid; gap: 8px; }
+.familia .controls button { min-height: 54px; font-size: 1.1rem; }
+.familia .host-teams li { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; padding: 10px 12px; border-radius: 16px; background: var(--surface); }
+.familia .adjust { display: flex; gap: 6px; }
+.familia details button, .familia .game-row button { margin: 4px 4px 0 0; }
+.familia .winner, .familia .winner-names { text-align: center; }
+.familia .winner-names { font-size: 1.8rem; font-weight: 800; }
+
+/* La tele: todo grande y sin desplazamiento en 16:9. */
+body[data-role="screen"] main { max-width: none; min-height: 100vh; box-sizing: border-box; padding: 2.5vh 4vw; align-content: center; justify-items: center; gap: 2vh; font-size: clamp(16px, 1.5vw, 30px); text-align: center; }
+body[data-role="screen"] h1 { font-size: 3em; }
+body[data-role="screen"] .prompt { font-size: 2.1em; max-width: 24em; }
+body[data-role="screen"] .lede { font-size: 1.4em; }
+body[data-role="screen"] .options { width: min(100%, 60em); grid-template-columns: 1fr 1fr; font-size: 1.4em; text-align: left; }
+body[data-role="screen"] .board, body[data-role="screen"] .answers { width: min(100%, 48em); text-align: left; }
+body[data-role="screen"] .board { grid-auto-flow: column; grid-template-columns: 1fr 1fr; grid-template-rows: repeat(3, auto); font-size: 1.3em; }
+body[data-role="screen"] .qr { width: min(38vh, 34vw); height: auto; border-radius: 18px; }
+body[data-role="screen"] .fullscreen { position: fixed; top: 10px; right: 10px; opacity: .55; }
+:fullscreen .fullscreen { display: none; }
