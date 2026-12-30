@@ -3,10 +3,11 @@
 Juego por equipos para proyectar en la tele. Rondas: cultura general, 100 mexicanos dijeron, peques (LEGO, Marvel, fútbol), Brasil y anécdotas familiares.
 
 ## Cómo se juega
-1. En la computadora: abre `apps/familia/`, escribe la clave docente y pulsa **Crear juego y abrir la tele**. Proyecta esa ventana.
-2. En el celular del conductor: abre la misma dirección, escribe la clave y pulsa **Retomar un juego → Soy el conductor**.
-3. Cada equipo escanea el QR de la tele con un celular.
-4. El conductor empieza, revela y avanza. Si todos contestan, la respuesta se revela sola.
+1. En la computadora: abre `apps/familia/`, escribe la clave docente y pulsa **Crear juego**. Proyecta esa ventana.
+2. Cada equipo escanea el QR con un celular.
+3. Desde la computadora: **Empezar el juego**, revelar y avanzar. Si todos contestan, la respuesta se revela sola.
+
+En **Ajustes** se cambian puntos, rondas y equipos. Opcional: controlar desde otro celular con **Retomar un juego → Control en celular**.
 
 Puntos: 100 por acierto y 150 para el primer equipo en acertar (la ronda de peques no premia la rapidez). En *100 mexicanos dijeron* se ganan los puntos de la fila; si el sistema no reconoce un sinónimo, el conductor asigna la fila a mano.
 
