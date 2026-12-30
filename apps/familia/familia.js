@@ -3,7 +3,9 @@
  *
  * El estado vive en Supabase (esquema `familia`) y cada pantalla lo consulta cada 1.5 s.
  * El rol lo define el enlace:
- *   #j=<juego>&t=<token>  conductor o tele (el servidor decide según el token)
+ *   #j=<juego>&t=<tele>&h=<conductor>  computadora: proyecta y controla. Pinta el estado de la tele
+ *                                      (sin respuestas ocultas) y manda las acciones como conductor.
+ *   #j=<juego>&t=<token>               conductor desde un celular
  *   #j=<juego>&c=<codigo> un equipo que entra por el QR
  */
 import { rpc, isConnectionError } from "../math-duel/rpc.js?v=conexion-1";
@@ -14,11 +16,12 @@ const EMOJIS = ["🦁", "🐼", "🦊", "🐸", "🐙", "🦄", "🐯", "🦜"];
 const LETTERS = "ABCD";
 const POLL_MS = 1500;
 
-let session = null; // { game, token }
+let session = null; // { game, token, host? }
 let state = null;
 let painted = "";
 let timer = 0;
 let qrLibrary = null;
+let rounds = null; // Rondas disponibles; solo las entrega la vista de conductor.
 
 /** Crea un nodo: h("button", { class: "x", onclick }, hijos...). El texto nunca se interpreta como HTML. */
 function h(tag, props = {}, ...children) {
@@ -27,7 +30,7 @@ function h(tag, props = {}, ...children) {
     if (key.startsWith("on")) node.addEventListener(key.slice(2), value);
     else if (value !== false && value != null) node.setAttribute(key, value === true ? "" : value);
   }
-  node.append(...children.flat().filter((child) => child != null && child !== false));
+  node.append(...children.flat(Infinity).filter((child) => child != null && child !== false));
   return node;
 }
 
@@ -51,8 +54,10 @@ async function act(action = "state", value = null) {
   if (!session) return;
   clearTimeout(timer);
   const current = session;
+  const call = (token, name, input) => rpc("fm_action", { p_game: current.game, p_token: token, p_action: name, p_value: input });
   try {
-    const data = await rpc("fm_action", { p_game: current.game, p_token: current.token, p_action: action, p_value: value });
+    if (current.host && (action !== "state" || !rounds)) rounds = (await call(current.host, action, value)).rounds;
+    const data = await call(current.token, current.host ? "state" : action, current.host ? null : value);
     if (current !== session) return;
     state = data;
     notice();
@@ -88,9 +93,9 @@ function home() {
   family.value = stored("fm:family") ?? "";
   family.addEventListener("input", () => stored("fm:family", family.value));
   const list = h("div", { class: "games" });
-  const submit = h("button", { class: "btn-accent" }, "Crear juego y abrir la tele");
+  const submit = h("button", { class: "btn-accent" }, "Crear juego");
 
-  const open = (game, token) => { location.hash = new URLSearchParams({ j: game, t: token }); };
+  const open = (game, token, host) => { location.hash = new URLSearchParams({ j: game, t: token, ...(host && { h: host }) }); };
   const form = h("form", {
     class: "panel",
     onsubmit: async (event) => {
@@ -98,7 +103,7 @@ function home() {
       submit.disabled = true;
       try {
         const data = await rpc("fm_create", { p_setup: key.value.trim(), p_title: "Maratón familiar", p_extra: parseFamily(family.value) }, 20000);
-        open(data.id, data.screen);
+        open(data.id, data.screen, data.host);
       } catch (error) {
         notice(error.message);
         submit.disabled = false;
@@ -115,14 +120,14 @@ function home() {
           notice();
           list.replaceChildren(...games.slice(0, 5).map((g) => h("div", { class: "game-row" },
             h("strong", {}, g.title),
-            h("button", { type: "button", onclick: () => open(g.id, g.host) }, "Soy el conductor"),
-            h("button", { type: "button", class: "secondary", onclick: () => open(g.id, g.screen) }, "Tele"))));
+            h("button", { type: "button", onclick: () => open(g.id, g.screen, g.host) }, "Tele con controles"),
+            h("button", { type: "button", class: "secondary", onclick: () => open(g.id, g.host) }, "Control en celular"))));
           if (!games.length) list.textContent = "Todavía no hay juegos.";
         } catch (error) {
           notice(error.message);
         }
       },
-    }, "Retomar un juego (conductor o tele)"),
+    }, "Retomar un juego"),
     list,
     h("details", {}, h("summary", {}, "Agregar anécdotas familiares"),
       h("label", { for: "family" }, "Pregunta, luego de 2 a 4 opciones. Marca la correcta con *. Deja una línea en blanco entre preguntas."), family),
@@ -208,6 +213,54 @@ function podium() {
   ];
 }
 
+// ---------- Controles de conducción ----------
+
+const button = (label, onclick, kind = "btn-accent") => h("button", { type: "button", class: kind, onclick }, label);
+
+/** Botones para avanzar según la fase. */
+function controls() {
+  const q = state.question;
+  const list = [];
+  if (state.phase === "lobby") list.push(button("Empezar el juego", () => step("start")));
+  if (state.phase === "question") list.push(button("Revelar respuesta", () => step("reveal")));
+  if (state.phase === "reveal") {
+    if (q.type === "feud" && !state.showAll) {
+      list.push(button("Otra vuelta (vuelven a contestar)", () => step("again"), "secondary"));
+      list.push(button("Destapar todo el tablero", () => step("show_all"), "secondary"));
+    }
+    list.push(button(state.pos + 1 === state.total ? "Ver ganadores" : "Siguiente pregunta", () => step("next")));
+  }
+  return h("div", { class: "controls" }, list);
+}
+
+/** Puntos por equipo. La corrección de filas solo aparece si las filas ya están descubiertas en esta pantalla. */
+function teamControls() {
+  const q = state.question;
+  const assign = (team) => {
+    const select = h("select", { "aria-label": `Fila de ${team.name}`, onchange: () => act("assign", `${team.id}:${select.value}`) },
+      h("option", { value: -1 }, "No está en el tablero"),
+      q.board.map((row, i) => h("option", { value: i }, `${row.t} (${row.p})`)));
+    select.value = String(team.match ?? -1);
+    return select;
+  };
+  const canAssign = state.phase === "reveal" && q.type === "feud" && q.board.every(Boolean);
+
+  return h("ul", { class: "host-teams" }, state.teams.map((t) => h("li", {},
+    h("span", {}, `${t.online ? "🟢" : "⚪"} ${t.emoji} ${t.name}: ${t.score}`),
+    state.phase === "question" && h("span", {}, t.answered ? "✅" : "…"),
+    state.phase === "reveal" && h("em", {}, t.value ?? "sin respuesta"),
+    canAssign && t.value != null && assign(t),
+    h("span", { class: "adjust" },
+      button("−50", () => act("adjust", `${t.id}:-50`), "secondary"),
+      button("+50", () => act("adjust", `${t.id}:50`), "secondary"),
+      state.phase === "lobby" && button("Quitar", () => act("remove", t.id), "secondary")))));
+}
+
+const jumps = () => rounds && [
+  rounds.map((r) => button(r.round, () => confirm(`¿Ir a «${r.round}»?`) && act("jump", String(r.pos)), "secondary")),
+  button("Terminar el juego", () => confirm("¿Terminar ya?") && act("finish"), "secondary"),
+];
+
 // ---------- Tele ----------
 
 async function qrImage(url) {
@@ -220,61 +273,34 @@ async function qrImage(url) {
 
 function screenView() {
   const fullscreen = h("button", { class: "secondary fullscreen", onclick: () => document.documentElement.requestFullscreen?.() }, "⛶ Pantalla completa");
+  const host = Boolean(session.host);
+  const menu = host && h("details", { class: "menu" }, h("summary", {}, "⚙ Ajustes: puntos, rondas y equipos"), teamControls(), jumps());
   if (state.phase === "lobby") {
     const holder = h("div", { class: "qr-holder" });
     const url = link({ j: session.game, c: state.code });
     qrImage(url).then((img) => holder.replaceChildren(img));
     return [fullscreen, h("h1", {}, state.title), h("p", { class: "lede" }, "Un celular por equipo: escaneen el código"), holder,
       h("p", { class: "lede" }, `${state.teams.length} equipos listos`), scoreboard(),
-      h("button", { class: "secondary", onclick: () => navigator.clipboard?.writeText(url) }, "Copiar enlace")];
+      host && state.teams.length > 0 && controls(),
+      h("button", { class: "secondary", onclick: () => navigator.clipboard?.writeText(url) }, "Copiar enlace"), menu];
   }
-  if (state.phase === "finished") return [fullscreen, ...podium()];
-  return [fullscreen, ...stage(), state.phase === "reveal" && state.question.type === "feud" && teamAnswers(), scoreboard()];
+  if (state.phase === "finished") return [fullscreen, ...podium(), menu];
+  return [fullscreen, ...stage(), state.phase === "reveal" && state.question.type === "feud" && teamAnswers(), scoreboard(),
+    host && controls(), menu];
 }
 
-// ---------- Conductor ----------
+// ---------- Conductor en celular ----------
 
 function hostView() {
   const q = state.question;
-  const button = (label, onclick, kind = "btn-accent") => h("button", { class: kind, onclick }, label);
-  const controls = [];
-  if (state.phase === "lobby") controls.push(button("Empezar el juego", () => step("start")));
-  if (state.phase === "question") controls.push(button("Revelar respuesta", () => step("reveal")));
-  if (state.phase === "reveal") {
-    if (q.type === "feud" && !state.showAll) {
-      controls.push(button("Otra vuelta (vuelven a contestar)", () => step("again"), "secondary"));
-      controls.push(button("Destapar todo el tablero", () => step("show_all"), "secondary"));
-    }
-    controls.push(button(state.pos + 1 === state.total ? "Ver ganadores" : "Siguiente pregunta", () => step("next")));
-  }
-
-  const assign = (team) => {
-    const select = h("select", { "aria-label": `Fila de ${team.name}`, onchange: () => act("assign", `${team.id}:${select.value}`) },
-      h("option", { value: -1 }, "No está en el tablero"),
-      q.board.map((row, i) => h("option", { value: i }, `${row.t} (${row.p})`)));
-    select.value = String(team.match ?? -1);
-    return select;
-  };
-
-  const teams = h("ul", { class: "host-teams" }, state.teams.map((t) => h("li", {},
-    h("span", {}, `${t.online ? "🟢" : "⚪"} ${t.emoji} ${t.name}: ${t.score}`),
-    state.phase === "question" && h("span", {}, t.answered ? "✅" : "…"),
-    state.phase === "reveal" && h("em", {}, t.value ?? "sin respuesta"),
-    state.phase === "reveal" && q.type === "feud" && t.value != null && assign(t),
-    h("span", { class: "adjust" },
-      button("−50", () => act("adjust", `${t.id}:-50`), "secondary"),
-      button("+50", () => act("adjust", `${t.id}:50`), "secondary"),
-      state.phase === "lobby" && button("Quitar", () => act("remove", t.id), "secondary")))));
-
+  rounds = state.rounds;
   return [
     h("h1", {}, "Conductor"),
     ...(state.phase === "finished" ? podium() : q ? stage() : [h("p", {}, "Cuando entren los equipos, empieza.")]),
     q?.type === "choice" && h("p", { class: "solution" }, `Respuesta: ${q.answer}`),
-    h("div", { class: "controls" }, controls),
-    teams,
-    state.rounds && h("details", {}, h("summary", {}, "Saltar a una ronda o terminar"),
-      state.rounds.map((r) => button(r.round, () => confirm(`¿Ir a «${r.round}»?`) && act("jump", String(r.pos)), "secondary")),
-      button("Terminar el juego", () => confirm("¿Terminar ya?") && act("finish"), "secondary")),
+    controls(),
+    teamControls(),
+    h("details", {}, h("summary", {}, "Saltar a una ronda o terminar"), jumps()),
   ];
 }
 
@@ -327,6 +353,7 @@ function start(next) {
   clearTimeout(timer);
   session = next;
   painted = "";
+  rounds = null;
   act();
 }
 
@@ -336,7 +363,7 @@ function route() {
   notice();
   const params = new URLSearchParams(location.hash.slice(1));
   const game = params.get("j");
-  if (game && params.get("t")) start({ game, token: params.get("t") });
+  if (game && params.get("t")) start({ game, token: params.get("t"), host: params.get("h") });
   else if (game && params.get("c")) join(game, params.get("c"));
   else home();
 }

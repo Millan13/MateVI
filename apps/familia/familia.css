@@ -62,3 +62,6 @@ body[data-role="screen"] .board { grid-auto-flow: column; grid-template-columns:
 body[data-role="screen"] .qr { width: min(38vh, 34vw); height: auto; border-radius: 18px; }
 body[data-role="screen"] .fullscreen { position: fixed; top: 10px; right: 10px; opacity: .55; }
 :fullscreen .fullscreen { display: none; }
+body[data-role="screen"] .controls { display: flex; flex-wrap: wrap; justify-content: center; }
+body[data-role="screen"] .controls button { min-height: 44px; padding-inline: 28px; }
+body[data-role="screen"] .menu { font-size: .8em; width: min(100%, 60em); }
