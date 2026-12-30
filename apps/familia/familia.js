@@ -312,7 +312,7 @@ const WELCOME = {
     steps: ["Formen equipos de grandes y chicos. Un celular por equipo.",
       "Escaneen el código QR y pónganle nombre a su equipo.",
       "Habrá preguntas para los niños: ¡déjenlos contestar!",
-      "Acertar vale 100 puntos y el más rápido se lleva 5 extra. En 100 mexicanos ganan los puntos del tablero."],
+      "En Cultura general, acertar vale 100 puntos y el más rápido se lleva 5 extra. En 100 mexicanos ganan solo los puntos del tablero."],
     next: "¿Cómo se juega? ➜", qr: "Mostrar código QR ➜", back: "← Regresar",
   },
   pt: {
@@ -325,7 +325,7 @@ const WELCOME = {
     steps: ["Formem equipes de adultos e crianças. Um celular por equipe.",
       "Escaneiem o código QR e deem um nome à equipe.",
       "Haverá perguntas para as crianças: deixem elas responderem! As perguntas estão em espanhol.",
-      "Cada acerto vale 100 pontos e o mais rápido ganha 5 extras. Em 100 mexicanos, valem os pontos do painel."],
+      "Em Cultura geral, cada acerto vale 100 pontos e o mais rápido ganha 5 extras. Em 100 mexicanos, valem só os pontos do painel."],
     next: "Como se joga? ➜", qr: "Mostrar o código QR ➜", back: "← Voltar",
   },
 };

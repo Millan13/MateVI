@@ -9,7 +9,7 @@ Juego por equipos para proyectar en la tele. Dos rondas: cultura general (con pr
 
 En **Ajustes** se cambian puntos, rondas y equipos. Opcional: controlar desde otro celular con **Retomar un juego → Control en celular**.
 
-Puntos: 100 por acierto y 5 extra al más rápido. En *100 mexicanos dijeron* se ganan los puntos de la fila (más 5 al primero). Si no reconoce un sinónimo, destapa el tablero y asigna la fila en Ajustes.
+Puntos: en cultura general, 100 por acierto y 5 extra al más rápido. En *100 mexicanos dijeron* se ganan solo los puntos de la fila. Si no reconoce un sinónimo, destapa el tablero y asigna la fila en Ajustes.
 
 Los puntajes del tablero son de juego, no de una encuesta real.
 
