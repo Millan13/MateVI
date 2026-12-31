@@ -87,7 +87,7 @@ function parseFamily(text) {
         throw new Error(`«${prompt}»: escribe de 2 a 4 opciones y marca una con *.`);
       }
       const clean = (line) => line.replace(/^\*\s*/, "");
-      return { type: "choice", round: "Cultura general", prompt, options: lines.map(clean), answer: clean(right[0]) };
+      return { type: "choice", round: "Cultura familiar", prompt, options: lines.map(clean), answer: clean(right[0]) };
     });
 }
 
@@ -133,7 +133,7 @@ function home() {
       },
     }, "Retomar un juego"),
     list,
-    h("details", {}, h("summary", {}, "Agregar preguntas familiares (entran en Cultura general)"),
+    h("details", {}, h("summary", {}, "Agregar preguntas familiares (entran como Cultura familiar)"),
       h("label", { for: "family" }, "Pregunta, luego de 2 a 4 opciones. Marca la correcta con *. Deja una línea en blanco entre preguntas."), family),
     submit);
   app.replaceChildren(form);
@@ -286,7 +286,7 @@ function teamControls() {
 }
 
 const jumps = () => rounds && [
-  rounds.map((r) => button(r.round, () => confirm(`¿Ir a «${r.round}»?`) && act("jump", String(r.pos)), "secondary")),
+  rounds.filter((r, i) => r.round !== "Cultura familiar" && rounds.findIndex((x) => x.round === r.round) === i).map((r) => button(r.round, () => confirm(`¿Ir a «${r.round}»?`) && act("jump", String(r.pos)), "secondary")),
   button("Terminar el juego", () => confirm("¿Terminar ya?") && act("finish"), "secondary"),
 ];
 
