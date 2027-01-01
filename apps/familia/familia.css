@@ -137,3 +137,8 @@ body[data-role="screen"] > main > .race, main > .winner ~ .race { max-width: 44e
 @keyframes pop { from { transform: scale(.85); opacity: 0; } }
 @keyframes fall { 0% { opacity: 1; } 100% { transform: translateY(105vh) rotate(720deg); opacity: 1; } }
 @media (prefers-reduced-motion: reduce) { *, *::before { animation: none !important; } }
+
+/* Fondos de la portada: Six Flags México, fotos CC0 de Wikimedia Commons (Drkgk y Alex234). */
+body[data-fondo="0"], body[data-fondo="1"] { background-color: var(--night); background-size: cover; background-position: center; background-attachment: fixed; }
+body[data-fondo="0"] { background-image: linear-gradient(rgba(21,16,60,.35), rgba(21,16,60,.6)), url("https://images.coasterpedia.net/thumb/b/b6/Six_Flags_Mexico_entrance.jpg/1280px-Six_Flags_Mexico_entrance.jpg.webp"); }
+body[data-fondo="1"] { background-image: linear-gradient(rgba(21,16,60,.7), rgba(21,16,60,.8)), url("https://images.coasterpedia.net/thumb/a/a8/Medusa_Steel_Coaster_%28Six_Flags_Mexico%29_2022_06.jpg/1280px-Medusa_Steel_Coaster_%28Six_Flags_Mexico%29_2022_06.jpg.webp"); }
