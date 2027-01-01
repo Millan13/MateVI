@@ -9,7 +9,7 @@ Juego por equipos para proyectar en la tele. Dos rondas: cultura general (con pr
 
 En **Ajustes** se cambian puntos, rondas y equipos. Opcional: controlar desde otro celular con **Retomar un juego → Control en celular**.
 
-Puntos: en cultura general, 100 por acierto y 5 extra al más rápido. En *100 mexicanos dijeron* se ganan solo los puntos de la fila. Si no reconoce un sinónimo, destapa el tablero y asigna la fila en Ajustes.
+Puntos: en cultura general y familiar, 100 por acierto y 5 extra al más rápido. En *100 mexicanos dijeron* se ganan solo los puntos de la fila. Si no reconoce un sinónimo, destapa el tablero y asigna la fila en Ajustes.
 
 Los puntajes del tablero son de juego, no de una encuesta real.
 
@@ -17,3 +17,5 @@ Los puntajes del tablero son de juego, no de una encuesta real.
 Esquema `familia` en Supabase (`supabase/migrations/20261230060000_familia.sql`). Las preguntas y respuestas están en `familia.bank`, fuera de Git. No publiques anécdotas ni nombres en este repositorio.
 
 Borrar todas las partidas al terminar: `delete from familia.games;`
+
+Las preguntas y el mensaje de portada viven en `familia.bank` (Supabase), fuera de Git. El tipo `order` pide escribir nombres en orden. Los fondos de la portada son fotos CC0 de Wikimedia Commons (vía Coasterpedia).
